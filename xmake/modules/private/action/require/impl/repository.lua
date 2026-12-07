@@ -24,6 +24,7 @@ import("core.base.global")
 import("core.project.config")
 import("core.project.project")
 import("core.package.repository")
+import("core.base.giturl")
 import("devel.git")
 import("net.proxy")
 
@@ -65,7 +66,8 @@ function _get_packagedir_from_locked_repo(packagename, locked_repo)
             git.clone(repo_global:directory(), {verbose = option.get("verbose"), outputdir = repodir_local, autocrlf = false})
             lastcommit = repo_global:commit()
         elseif network ~= "private" then
-            local remoteurl = proxy.mirror(locked_repo.url) or locked_repo.url
+            local remoteurl = giturl.zmake_repo_public(locked_repo.url) or locked_repo.url
+            remoteurl = proxy.mirror(remoteurl) or remoteurl
             git.clone(remoteurl, {verbose = option.get("verbose"), branch = locked_repo.branch, outputdir = repodir_local, autocrlf = false})
         else
             wprint("we cannot lock repository(%s) in private network mode!", locked_repo.url)
@@ -85,7 +87,8 @@ function _get_packagedir_from_locked_repo(packagename, locked_repo)
             if not ok then
                 if network ~= "private" then
                     -- pull the latest commit
-                    local remoteurl = proxy.mirror(locked_repo.url) or locked_repo.url
+                    local remoteurl = giturl.zmake_repo_public(locked_repo.url) or locked_repo.url
+                    remoteurl = proxy.mirror(remoteurl) or remoteurl
                     git.pull({verbose = option.get("verbose"), remote = remoteurl, branch = locked_repo.branch, repodir = repodir_local, force = true})
                     -- re-checkout to the given commit
                     ok = try {function () git.checkout(locked_repo.commit, {verbose = option.get("verbose"), repodir = repodir_local}); return true end}

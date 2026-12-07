@@ -25,6 +25,7 @@ import("core.project.config")
 import("core.project.project")
 import("core.platform.platform")
 import("core.package.repository")
+import("core.base.giturl")
 import("devel.git")
 import("net.proxy")
 import("async.runjobs")
@@ -52,7 +53,8 @@ function _add(name, url, branch, is_global)
 
     -- clone repository
     if not os.isdir(url) then
-        local remoteurl = proxy.mirror(url) or url
+        local remoteurl = giturl.zmake_repo_public(url) or url
+        remoteurl = proxy.mirror(remoteurl) or remoteurl
         git.clone(remoteurl, {verbose = option.get("verbose"), branch = branch, outputdir = repodir, autocrlf = false})
     end
 
@@ -162,19 +164,21 @@ function _update()
                     end
                     if need_pulled then
                         vprint("pulling repository(%s): %s to %s ..", repo:name(), repo:url(), repodir)
+                        local pullremote = giturl.zmake_repo_public(repo:url())
                         if project.policy("package.local_repo.force_update") then
-                            git.fetch({verbose = option.get("verbose"), branch = repo:branch(), repodir = repodir})
+                            git.fetch({verbose = option.get("verbose"), remote = pullremote, branch = repo:branch(), repodir = repodir})
                             git.reset({verbose = option.get("verbose"), repodir = repodir, hard = true})
                             -- 因为 reset --hard 时暂时不清楚默认的 remote branch, 所以加一步 pull -f
-                            git.pull({verbose = option.get("verbose"), branch = repo:branch(), repodir = repodir, force = true})
+                            git.pull({verbose = option.get("verbose"), remote = pullremote, branch = repo:branch(), repodir = repodir, force = true})
                         else
-                            git.pull({verbose = option.get("verbose"), branch = repo:branch(), repodir = repodir, force = true})
+                            git.pull({verbose = option.get("verbose"), remote = pullremote, branch = repo:branch(), repodir = repodir, force = true})
                         end
                         io.save(path.join(repodir, "updated"), {})
                     end
                 else
                     vprint("cloning repository(%s): %s to %s ..", repo:name(), repo:url(), repodir)
-                    local remoteurl = proxy.mirror(repo:url()) or repo:url()
+                    local remoteurl = giturl.zmake_repo_public(repo:url()) or repo:url()
+                    remoteurl = proxy.mirror(remoteurl) or remoteurl
                     git.clone(remoteurl, {verbose = option.get("verbose"), branch = repo:branch(), outputdir = repodir, autocrlf = false})
                     io.save(path.join(repodir, "updated"), {})
                 end

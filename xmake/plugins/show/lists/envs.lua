@@ -35,6 +35,7 @@ function main()
                     XMAKE_ROOT              = {"Allow xmake to run under root.", os.getenv("XMAKE_ROOT")},
                     XMAKE_RAMDIR            = {"Set the ramdisk directory.", os.getenv("XMAKE_RAMDIR")},
                     XMAKE_RCFILES           = {"Set the runtime configuration files.", path.joinenv(project.rcfiles())},
+                    XMAKE_ZMAKE_REPO_PUBLIC_URL = {"Set the full GitLab URL of the zmake-repo-public package repository.", os.getenv("XMAKE_ZMAKE_REPO_PUBLIC_URL")},
                     XMAKE_TMPDIR            = {"Set the temporary directory.", os.tmpdir()},
                     XMAKE_PROFILE           = {"Start profiler, e.g. perf:call, perf:tag, trace, stuck.", os.getenv("XMAKE_PROFILE")},
                     XMAKE_PKG_CACHEDIR      = {"Set the cache directory of packages.", os.getenv("XMAKE_PKG_CACHEDIR")},

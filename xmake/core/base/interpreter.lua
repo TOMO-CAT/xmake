@@ -23,6 +23,7 @@ local interpreter = interpreter or {}
 -- load modules
 local os = require("base/os")
 local path = require("base/path")
+local giturl = require("base/giturl")
 local table = require("base/table")
 local utils = require("base/utils")
 local string = require("base/string")
@@ -1239,8 +1240,10 @@ function interpreter:api_register_add_values(scope_kind, ...)
                                              repo_name)
                         -- pull repo first if not exists
                         if not os.isdir(repo_dir) then
+                            -- use the configured zmake-repo-public url if any
+                            local remoteurl = giturl.zmake_repo_public(url) or url
                             local argv = {
-                                "clone", url,
+                                "clone", remoteurl,
                                 "-c", "core.fsmonitor=false",
                                 "-c", "core.autocrlf=false",
                                 repo_dir
