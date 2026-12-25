@@ -10,7 +10,7 @@ description: End-to-end development workflow for this xmake repository (TOMO-CAT
 Follow this workflow for all code changes in `TOMO-CAT/xmake`:
 
 ```text
-[Issue (Feature / needed Hotfix)] -> feature/<topic> branch -> Implement & Test -> [Update CHANGELOG.md] -> Commit -> Open PR/MR -> Wait for CI -> Merge & Clean Up Branches
+[Issue (Feature / needed Hotfix)] -> update `dev` -> Implement & Test -> [Update CHANGELOG.md] -> Commit on `dev` -> Open PR (`dev` -> `master`) -> Wait for CI -> Merge & Sync `dev`
 ```
 
 ---
@@ -40,20 +40,23 @@ gh issue create \
 <expected result or proposed approach>"
 ```
 
-Record the created issue number (`#<issue_id>`) for branching, `CHANGELOG.md`, and the PR description.
+Record the created issue number (`#<issue_id>`) for `CHANGELOG.md` and the PR description.
 
 ---
 
-## 2. Create a `feature/` Branch
+## 2. Use the Shared `dev` Branch
 
-Never commit directly on `master`. Always branch from the latest `master`:
+To keep the branch list small, use the existing `dev` branch for repository development instead of creating a new topic branch for every change. Do not commit directly to `master`.
+
+Before starting work, synchronize `dev` with `origin/dev` and check for unrelated local changes:
 
 ```bash
-git checkout master
-git pull origin master
-git checkout -b feature/<short-topic>
-# Example: git checkout -b feature/issue-324-sccache-support
+git switch dev
+git pull --ff-only origin dev
+git status -sb
 ```
+
+Commit and push the work on `dev`, then open a PR from `dev` to `master`. Because this shared branch may contain multiple changes, make sure the PR diff contains only intended changes; coordinate with the user before opening a PR if unrelated commits would be included. If a PR already exists on a topic branch, finish or close that PR before moving the work to `dev`; do not create extra branches just to follow the old topic-branch procedure.
 
 ---
 
@@ -121,14 +124,14 @@ git status -sb
 git diff --stat
 git add <files>
 git commit -m "[Feature]: <concise English summary>"
-git push -u origin feature/<short-topic>
+git push origin dev
 ```
 
 ---
 
 ## 7. Open MR/PR & Wait for CI
 
-Create a pull request targeting `master`. Include a summary, verification results, and `Closes #<issue_id>` when an issue exists:
+Create a pull request from `dev` to `master`. Include a summary, verification results, and `Closes #<issue_id>` when an issue exists:
 
 ```bash
 gh pr create \
@@ -157,22 +160,26 @@ Key CI workflows in `.github/workflows/`:
 - `Run Example Script` (`example.yml`)
 - `Run xutil ut` (`xutil_ut.yml`)
 
-If any CI job fails or review feedback is received, fix it on the same `feature/` branch, push, and re-verify until all checks are green.
+If any CI job fails or review feedback is received, fix it on `dev`, push, and re-verify until all checks are green.
 
 ---
 
-## 8. Clean Up Branches After Merge
+## 8. Sync `dev` After Merge
 
-After the PR/MR is merged into `master`, switch back to `master`, pull the latest commits, and delete both the remote and local `feature/` branches:
+After the PR from `dev` is merged into `master`, update the local `master`, then synchronize the shared `dev` branch with the merged changes. Keep the `dev` branch; do not delete it as part of post-merge cleanup.
 
 ```bash
-git checkout master
-git pull origin master
-git push origin --delete feature/<short-topic>
-git branch -d feature/<short-topic>
+git switch master
+git pull --ff-only origin master
+git switch dev
+git pull --ff-only origin dev
+# If origin/dev does not yet contain the merged master changes, integrate master into dev,
+# resolve any conflicts, then push the updated shared branch.
+git merge master
+git push origin dev
 ```
 
-> If the remote branch was already auto-deleted on merge (e.g., `gh pr merge --delete-branch`), run `git fetch --prune` and `git branch -d feature/<short-topic>`. If the PR was squash-merged and `git branch -d` refuses to delete the local branch, verify the PR is merged and use `git branch -D feature/<short-topic>`.
+Do not create or delete per-task local/remote branches unless the user explicitly requests an exception.
 
 ---
 

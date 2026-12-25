@@ -5,7 +5,7 @@
 本仓库（`TOMO-CAT/xmake`）的所有代码变更均遵循以下标准流程：
 
 ```text
-[提 Issue（Feature 或必要 Hotfix）] -> 切 feature/<topic> 分支 -> 开发与本地测试 -> [更新 CHANGELOG.md] -> 按规范 Commit -> 提 MR/PR -> 等待 CI 通过 -> 合入并清理分支
+[提 Issue（Feature 或必要 Hotfix）] -> 同步 `dev` -> 开发与本地测试 -> [更新 CHANGELOG.md] -> 在 `dev` 提交 -> 提 PR（`dev` -> `master`）-> 等待 CI 通过 -> 合入并同步 `dev`
 ```
 
 ---
@@ -35,20 +35,23 @@ gh issue create \
 <期望达到的效果或初步方案>"
 ```
 
-记下生成的 Issue 编号（`#<issue_id>`），用于后续分支命名、`CHANGELOG.md` 关联及 PR 描述。
+记下生成的 Issue 编号（`#<issue_id>`），用于后续 `CHANGELOG.md` 条目及 PR 描述。
 
 ---
 
-## 2. 创建 `feature/` 分支
+## 2. 使用共享的 `dev` 分支
 
-禁止直接在 `master` 分支上提交，始终基于最新 `master` 切出 `feature/` 分支：
+为了减少本地和远程分支数量，仓库开发统一使用现有的 `dev` 分支，不要为每项改动另建 topic 分支。禁止直接在 `master` 上提交。
+
+开始工作前，同步 `dev` 与 `origin/dev`，并检查是否有无关的本地改动：
 
 ```bash
-git checkout master
-git pull origin master
-git checkout -b feature/<short-topic>
-# 示例：git checkout -b feature/issue-324-sccache-support
+git switch dev
+git pull --ff-only origin dev
+git status -sb
 ```
+
+改动在 `dev` 上提交并推送，然后从 `dev` 向 `master` 提 PR。由于共享分支可能包含多项改动，开 PR 前必须确认 diff 只包含本次预期内容；如果 PR 会带入无关提交，先与用户确认再开 PR。若已有 topic 分支上的 PR，先完成或关闭该 PR，再把工作转到 `dev`；不要为了遵循旧的 topic 分支流程额外创建分支。
 
 ---
 
@@ -116,14 +119,14 @@ git status -sb
 git diff --stat
 git add <files>
 git commit -m "[Feature]: <concise English summary>"
-git push -u origin feature/<short-topic>
+git push origin dev
 ```
 
 ---
 
 ## 7. 提 MR/PR 并等待 CI 流水线通过
 
-基于当前分支向 `master` 发起 PR/MR，写明改动内容与本地验证结果；如有对应 Issue，附上 `Closes #<issue_id>`：
+从 `dev` 向 `master` 发起 PR，写明改动内容与本地验证结果；如有对应 Issue，附上 `Closes #<issue_id>`：
 
 ```bash
 gh pr create \
@@ -152,22 +155,26 @@ gh pr checks --watch
 - `Run Example Script`（`example.yml`）
 - `Run xutil ut`（`xutil_ut.yml`）
 
-若流水线失败或有 Review 意见，在当前 `feature/` 分支继续修复并推送，直至全部检查通过。
+若流水线失败或有 Review 意见，在 `dev` 上继续修复并推送，直至全部检查通过。
 
 ---
 
-## 8. MR 合入后清理远程与本地分支
+## 8. 合入后同步 `dev`
 
-PR/MR 合入 `master` 后，切回 `master` 并拉取最新代码，然后删除对应的远程分支和本地分支：
+从 `dev` 发起的 PR 合入 `master` 后，更新本地 `master`，再将共享的 `dev` 分支同步到合入后的状态。保留 `dev` 分支，不要作为合入清理的一部分删除它。
 
 ```bash
-git checkout master
-git pull origin master
-git push origin --delete feature/<short-topic>
-git branch -d feature/<short-topic>
+git switch master
+git pull --ff-only origin master
+git switch dev
+git pull --ff-only origin dev
+# 若 origin/dev 尚未包含已合入 master 的改动，将 master 合入 dev，
+# 解决冲突后推送更新后的共享分支。
+git merge master
+git push origin dev
 ```
 
-> 如果合并时已自动删除远程分支（例如使用了 `gh pr merge --delete-branch`），执行 `git fetch --prune` 和 `git branch -d feature/<short-topic>` 即可。如果 PR 采用 Squash Merge 合入导致 `git branch -d` 拒绝删除本地分支，确认 PR 已合入后改用 `git branch -D feature/<short-topic>`。
+除非用户明确要求例外，不要创建或删除每项任务专用的本地/远程分支。
 
 ---
 
