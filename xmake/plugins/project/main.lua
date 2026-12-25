@@ -25,7 +25,6 @@ import("core.project.config")
 import("make.makefile")
 import("make.xmakefile")
 import("cmake.cmakelists")
-import("xcode.xcodeproj")
 import("ninja.build_ninja")
 import("clang.compile_flags")
 import("clang.compile_commands")
@@ -39,7 +38,6 @@ function makers()
     ,   xmakefile        = xmakefile.make
     ,   cmake            = cmakelists.make
     ,   cmakelists       = cmakelists.make
-    ,   xcode            = xcodeproj.make
     ,   ninja            = build_ninja.make
     ,   compile_flags    = compile_flags.make
     ,   compile_commands = compile_commands.make

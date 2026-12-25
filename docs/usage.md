@@ -133,25 +133,7 @@ target("test")
     add_cugencodes("compute_35")
 ```
 
-### 6. IOS/MacOS 应用程序
-
-```lua
-target("test")
-    add_rules("xcode.application")
-    add_files("src/*.m", "src/**.storyboard", "src/*.xcassets")
-    add_files("src/Info.plist")
-```
-
-### 7. Framework 和 Bundle 程序（iOS/MacOS）
-
-```lua
-target("test")
-    add_rules("xcode.framework") -- 或者 xcode.bundle
-    add_files("src/*.m")
-    add_files("src/Info.plist")
-```
-
-### 8. OpenMP 程序
+### 6. OpenMP 程序
 
 ```lua
 add_requires("libomp", {optional = true})
@@ -162,7 +144,7 @@ target("loop")
     add_packages("libomp")
 ```
 
-### 9. Zig 程序
+### 7. Zig 程序
 
 ```lua
 target("test")

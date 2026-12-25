@@ -103,7 +103,6 @@ rule("qt.widgetapp")
 
     -- deploy application
     after_build("android", "deploy.android")
-    after_build("macosx", "deploy.macosx")
 
     -- install application for android
     on_install("android", "install.android")
@@ -129,7 +128,6 @@ rule("qt.widgetapp_static")
 
     -- deploy application
     after_build("android", "deploy.android")
-    after_build("macosx", "deploy.macosx")
 
     -- install application for android
     on_install("android", "install.android")
@@ -149,7 +147,6 @@ rule("qt.quickapp")
 
     -- deploy application
     after_build("android", "deploy.android")
-    after_build("macosx", "deploy.macosx")
 
     -- install application for android
     on_install("android", "install.android")
@@ -171,7 +168,6 @@ rule("qt.quickapp_static")
 
     -- deploy application
     after_build("android", "deploy.android")
-    after_build("macosx", "deploy.macosx")
 
     -- install application for android
     on_install("android", "install.android")
