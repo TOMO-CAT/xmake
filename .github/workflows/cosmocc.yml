@@ -12,7 +12,6 @@ jobs:
 
     strategy:
       matrix:
-        # os: [ubuntu-latest, macos-15-intel]
         os: [ubuntu-latest]
         arch: [x86_64]
 
@@ -46,12 +45,6 @@ jobs:
           sudo apt install -y ruby ruby-dev rubygems build-essential llvm libc++-dev
           sudo apt install -y libgl1-mesa-dev libglu1-mesa-dev
           clang --version
-
-      - name: Prepare (macOS)
-        if: matrix.os == 'macos-15-intel'
-        run: |
-          brew install dmd
-          brew install dub
 
       - name: Tests
         env:

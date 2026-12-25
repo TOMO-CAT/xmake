@@ -75,7 +75,7 @@ function _get_cross_file(buildir)
         file:print("[binaries]")
         local cc = _get_buildenv("cc")
         if cc then
-            -- we need to split it, maybe is `xcrun -sdk iphoneos clang`
+            -- we need to split it, maybe is `xcrun -sdk macosx clang`
             file:print("c=['%s']", table.concat(os.argv(cc), "', '"))
         end
         local cxx = _get_buildenv("cxx")
@@ -131,7 +131,7 @@ function _get_cross_file(buildir)
 
         -- host machine
         file:print("[host_machine]")
-        if is_plat("iphoneos", "macosx") then
+        if is_plat("macosx") then
             local cpu
             local cpu_family
             if is_arch("arm64") then

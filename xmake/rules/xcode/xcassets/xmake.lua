@@ -72,13 +72,6 @@ rule("xcode.xcassets")
             table.insert(argv, "mac")
             table.insert(argv, "--platform")
             table.insert(argv, "macosx")
-        elseif target:is_plat("iphoneos") then
-            table.insert(argv, "--target-device")
-            table.insert(argv, "iphone")
-            table.insert(argv, "--target-device")
-            table.insert(argv, "ipad")
-            table.insert(argv, "--platform")
-            table.insert(argv, "iphoneos")
         else
             assert("unknown device!")
         end
@@ -88,14 +81,8 @@ rule("xcode.xcassets")
         end
         table.insert(argv, "--app-icon")
         table.insert(argv, "AppIcon")
-        if target:is_plat("iphoneos") then
-            table.insert(argv, "--enable-on-demand-resources")
-            table.insert(argv, "YES")
-            table.insert(argv, "--compress-pngs")
-        else
-            table.insert(argv, "--enable-on-demand-resources")
-            table.insert(argv, "NO")
-        end
+        table.insert(argv, "--enable-on-demand-resources")
+        table.insert(argv, "NO")
         table.insert(argv, "--output-partial-info-plist")
         table.insert(argv, assetcatalog_generated_info_plist)
         table.insert(argv, "--development-region")

@@ -25,7 +25,7 @@ import("lib.detect.find_tool")
 function _replace_rpath_vars(rpath, opt)
     local plat = opt.plat or os.host()
     local arch = opt.arch or os.arch()
-    if plat == "macosx" or plat == "iphoneos" or plat == "appletvos" or plat == "watchos" then
+    if plat == "macosx" then
         rpath = rpath:gsub("%$ORIGIN", "@loader_path")
     else
         rpath = rpath:gsub("@loader_path", "$ORIGIN")
@@ -43,7 +43,7 @@ function _get_rpath_list_by_objdump(binaryfile, opt)
     if objdump then
         local binarydir = path.directory(binaryfile)
         local argv = {"-x", binaryfile}
-        if plat == "macosx" or plat == "iphoneos" or plat == "appletvos" or plat == "watchos" then
+        if plat == "macosx" then
             argv = {"--macho", "-x", binaryfile}
         end
         local result = try { function () return os.iorunv(objdump.program, argv) end }
@@ -51,7 +51,7 @@ function _get_rpath_list_by_objdump(binaryfile, opt)
             local cmd = false
             for _, line in ipairs(result:split("\n")) do
                 line = line:trim()
-                if plat == "macosx" or plat == "iphoneos" or plat == "appletvos" or plat == "watchos" then
+                if plat == "macosx" then
                     if not cmd and line:find("cmd LC_RPATH", 1, true) then
                         cmd = true
                     elseif cmd and (line:find("cmd ", 1, true) or line:find("Load command", 1, true)) then
@@ -124,8 +124,8 @@ function _get_rpath_list_by_readelf(binaryfile, opt)
     return list
 end
 
--- $ otool -l build/iphoneos/arm64/release/test
--- build/iphoneos/arm64/release/test:
+-- $ otool -l build/macosx/arm64/release/test
+-- build/macosx/arm64/release/test:
 --          cmd LC_RPATH
 --      cmdsize 32
 --         path @loader_path (offset 12)
@@ -133,7 +133,7 @@ end
 function _get_rpath_list_by_otool(binaryfile, opt)
     local plat = opt.plat or os.host()
     local arch = opt.arch or os.arch()
-    if plat ~= "macosx" and plat ~= "iphoneos" and plat ~= "appletvos" and plat ~= "watchos" then
+    if plat ~= "macosx" then
         return
     end
     local list
@@ -167,7 +167,7 @@ end
 function _insert_rpath_by_install_name_tool(binaryfile, rpath, opt)
     local plat = opt.plat or os.host()
     local arch = opt.arch or os.arch()
-    if plat ~= "macosx" and plat ~= "iphoneos" and plat ~= "appletvos" and plat ~= "watchos" then
+    if plat ~= "macosx" then
         return false
     end
     local ok = try { function ()
@@ -181,7 +181,7 @@ end
 function _change_rpath_by_install_name_tool(binaryfile, rpath_old, rpath_new, opt)
     local plat = opt.plat or os.host()
     local arch = opt.arch or os.arch()
-    if plat ~= "macosx" and plat ~= "iphoneos" and plat ~= "appletvos" and plat ~= "watchos" then
+    if plat ~= "macosx" then
         return false
     end
     local ok = try { function ()
@@ -195,7 +195,7 @@ end
 function _remove_rpath_by_install_name_tool(binaryfile, rpath, opt)
     local plat = opt.plat or os.host()
     local arch = opt.arch or os.arch()
-    if plat ~= "macosx" and plat ~= "iphoneos" and plat ~= "appletvos" and plat ~= "watchos" then
+    if plat ~= "macosx" then
         return false
     end
     local ok = try { function ()

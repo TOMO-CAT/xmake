@@ -156,7 +156,7 @@ function main(conan, name, opt)
     end
 
     -- set platform
-    local plats = {macosx = "Macos", linux = "Linux", cross = "Linux", iphoneos = "iOS", android = "Android"}
+    local plats = {macosx = "Macos", linux = "Linux", cross = "Linux", android = "Android"}
     table.insert(argv, "-s")
     local plat = plats[opt.plat]
     if plat then
@@ -174,8 +174,7 @@ function main(conan, name, opt)
                    ["armv7-a"]     = "armv7",  -- for android, deprecated
                    ["armeabi"]     = "armv7",  -- for android, removed in ndk r17
                    ["armeabi-v7a"] = "armv7",  -- for android
-                   armv7s          = "armv7s", -- for iphoneos
-                   arm64           = "armv8",  -- for iphoneos
+                   arm64           = "armv8",
                    ["arm64-v8a"]   = "armv8",  -- for android
                    mips            = "mips",
                    mips64          = "mips64"}
@@ -196,20 +195,7 @@ function main(conan, name, opt)
     end
 
     -- set compiler settings
-    if opt.plat == "iphoneos" then
-        local target_minver = nil
-        local toolchain_xcode = toolchain.load("xcode", {plat = opt.plat, arch = opt.arch})
-        if toolchain_xcode then
-            target_minver = toolchain_xcode:config("target_minver")
-        end
-        if target_minver and tonumber(target_minver) > 10 and (arch == "armv7" or arch == "armv7s" or arch == "x86") then
-            target_minver = "10" -- iOS 10 is the maximum deployment target for 32-bit targets
-        end
-        if target_minver then
-            table.insert(argv, "-s")
-            table.insert(argv, "os.version=" .. target_minver)
-        end
-    elseif opt.plat == "android" then
+    if opt.plat == "android" then
         local ndk_sdkver = config.get("ndk_sdkver")
         if ndk_sdkver then
             table.insert(argv, "-s")

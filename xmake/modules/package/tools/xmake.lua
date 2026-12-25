@@ -224,10 +224,9 @@ function _get_configs(package, configs, opt)
     end
     if package:is_plat("android") then
         _get_configs_for_android(package, configs, opt)
-    elseif package:is_plat("iphoneos", "watchos", "appletvos") or
+    elseif package:is_plat("macosx") and
         -- for cross-compilation on macOS, @see https://github.com/xmake-io/xmake/issues/2804
-        (package:is_plat("macosx") and
-            (get_config("appledev") or not package:is_arch(os.subarch()))) then
+        (get_config("appledev") or not package:is_arch(os.subarch())) then
         _get_configs_for_appleos(package, configs, opt)
     elseif package:is_cross() then
         _get_configs_for_cross(package, configs, opt)

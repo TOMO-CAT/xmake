@@ -1247,7 +1247,7 @@ end
 
 -- get default architectures from the given platform
 --
--- set_defaultarchs("linux|x86_64", "iphoneos|arm64")
+-- set_defaultarchs("linux|x86_64", "macosx|arm64")
 --
 function project.default_arch(plat)
     local default_archs = project._memcache():get("defaultarchs")

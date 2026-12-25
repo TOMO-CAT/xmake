@@ -69,7 +69,7 @@ rule("utils.symbols.export_list")
             exportkind = "def"
             exportfile = path.join(target:autogendir(), "rules", "symbols", "export_list.def")
             target:add("shflags", "/def:" .. exportfile, {force = true})
-        elseif target:is_plat("macosx", "iphoneos", "watchos", "appletvos") then
+        elseif target:is_plat("macosx") then
             exportkind = "apple"
             exportfile = path.join(target:autogendir(), "rules", "symbols", "export_list.exp")
             target:add("shflags", {"-Wl,-exported_symbols_list", exportfile}, {force = true, expand = false})

@@ -52,7 +52,7 @@ rule("mode.release", function()
 
             -- enable optimization
             if not target:get("optimize") then
-                if target:is_plat("android", "iphoneos") then
+                if target:is_plat("android") then
                     target:set("optimize", "smallest")
                 else
                     target:set("optimize", "fastest")
@@ -84,7 +84,7 @@ rule("mode.releasedbg", function()
 
             -- enable optimization
             if not target:get("optimize") then
-                if target:is_plat("android", "iphoneos") then
+                if target:is_plat("android") then
                     target:set("optimize", "smallest")
                 else
                     target:set("optimize", "fastest")
@@ -144,7 +144,7 @@ rule("mode.profile", function()
 
             -- enable optimization
             if not target:get("optimize") then
-                if target:is_plat("android", "iphoneos") then
+                if target:is_plat("android") then
                     target:set("optimize", "smallest")
                 else
                     target:set("optimize", "fastest")
@@ -202,7 +202,7 @@ rule("mode.valgrind", function()
 
             -- enable optimization
             if not target:get("optimize") then
-                if target:is_plat("android", "iphoneos") then
+                if target:is_plat("android") then
                     target:set("optimize", "smallest")
                 else
                     target:set("optimize", "fastest")

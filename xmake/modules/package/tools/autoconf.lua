@@ -81,14 +81,10 @@ function _get_configs(package, configs)
 
     -- add host for cross-complation
     if not configs.host and _is_cross_compilation(package) then
-        if package:is_plat("iphoneos", "macosx") then
+        if package:is_plat("macosx") then
             local triples =
             {
                 arm64  = "aarch64-apple-darwin",
-                arm64e = "aarch64-apple-darwin",
-                armv7  = "armv7-apple-darwin",
-                armv7s = "armv7s-apple-darwin",
-                i386   = "i386-apple-darwin",
                 x86_64 = "x86_64-apple-darwin"
             }
             table.insert(configs, "--host=" .. (triples[package:arch()] or triples.arm64))

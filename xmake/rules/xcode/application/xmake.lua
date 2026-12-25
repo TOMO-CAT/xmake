@@ -43,7 +43,7 @@ end)
 -- build *.app
 after_build("build")
 
--- package *.app to *.ipa (iphoneos) or *.dmg (macosx)
+-- package *.app to *.dmg (macosx)
 on_package("package")
 
 -- install application

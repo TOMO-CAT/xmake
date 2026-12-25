@@ -18,14 +18,6 @@
 -- @file        uninstall.lua
 --
 
--- imports
-import("lib.detect.find_tool")
-
--- uninstall for ios
-function _uninstall_for_ios(target)
-    -- TODO
-end
-
 -- uninstall for macosx
 function _uninstall_for_macosx(target)
 
@@ -38,9 +30,7 @@ end
 
 -- main entry
 function main (target)
-    if target:is_plat("iphoneos") then
-        _uninstall_for_ios(target)
-    elseif target:is_plat("macosx") then
+    if target:is_plat("macosx") then
         _uninstall_for_macosx(target)
     end
 end

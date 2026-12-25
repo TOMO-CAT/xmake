@@ -1,7 +1,7 @@
 target("test")
 
-    before_build("iphoneos|arm64", "macosx", function (target)
-        assert(target:is_plat("macosx") or (target:is_plat("iphoneos") and target:is_arch("arm64")))
+    before_build("macosx|arm64", "macosx", function (target)
+        assert(target:is_plat("macosx"))
     end)
 
     before_build(function (target)
@@ -26,10 +26,6 @@ target("test")
 
     after_build("!linux", function (target)
         print("after_build !linux")
-    end)
-
-    after_build("!iphoneos", function (target)
-        print("after_build !iphoneos")
     end)
 
     after_build("linux|*", function (target)

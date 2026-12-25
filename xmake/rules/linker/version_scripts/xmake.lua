@@ -36,7 +36,7 @@ rule("linker.version_scripts")
             return
         end
         -- @note apple's linker does not support it
-        if target:is_plat("macosx", "iphoneos", "watchos", "appletvos") then
+        if target:is_plat("macosx") then
             return
         end
         if target:has_tool("ld", "gcc", "gxx", "clang", "clangxx") or

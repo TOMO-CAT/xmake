@@ -27,7 +27,7 @@ rule("objc.build")
         if target:values("objc.build.arc") == false then
             target:add("mflags", "-fno-objc-arc")
         end
-        if target:is_plat("macosx", "iphoneos", "watchos") then
+        if target:is_plat("macosx") then
             target:add("frameworks", "Foundation", "CoreFoundation")
         end
     end)
@@ -42,7 +42,7 @@ rule("objc++.build")
         if target:values("objc++.build.arc") == false then
             target:add("mxxflags", "-fno-objc-arc")
         end
-        if target:is_plat("macosx", "iphoneos", "watchos") then
+        if target:is_plat("macosx") then
             target:add("frameworks", "Foundation", "CoreFoundation")
         end
     end)

@@ -56,7 +56,7 @@ rule("utils.symbols.extract")
 
         -- get dsymutil and objcopy
         local dsymutil, objcopy
-        if target:is_plat("macosx", "iphoneos", "watchos") then
+        if target:is_plat("macosx") then
             dsymutil = target:tool("dsymutil")
             if not dsymutil then
                 return
@@ -102,7 +102,7 @@ rule("utils.symbols.extract")
 
             -- strip it
             local strip_argv = {}
-            if target:is_plat("macosx", "iphoneos", "watchos") then
+            if target:is_plat("macosx") then
                 -- do not support `-s`, we can only strip debug symbols
                 local arch = target:arch()
                 if arch then
@@ -123,7 +123,7 @@ rule("utils.symbols.extract")
             os.vrunv(strip, strip_argv, {dryrun = dryrun})
 
             -- attach symbolfile to targetfile
-            if not target:is_plat("macosx", "iphoneos", "watchos") and objcopy then
+            if not target:is_plat("macosx") and objcopy then
                 -- @see https://github.com/xmake-io/xmake/issues/4684
                 os.vrunv(objcopy, {"--add-gnu-debuglink=" .. symbolfile, targetfile}, {dryrun = dryrun})
             end

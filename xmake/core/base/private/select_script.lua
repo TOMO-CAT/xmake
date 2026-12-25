@@ -90,7 +90,7 @@ end
 -- `@macosx,linux`
 -- `android@macosx,linux`
 -- `android|armeabi-v7a@macosx,linux`
--- `android|armeabi-v7a,iphoneos@macosx,linux|x86_64`
+-- `android|armeabi-v7a,bsd@macosx,linux|x86_64`
 -- `android|armeabi-v7a@linux|x86_64`
 -- `linux|*`
 --
@@ -104,7 +104,7 @@ end
 -- `@!macosx,!linux`
 -- `!android@macosx,!linux`
 -- `android|!armeabi-v7a@macosx,!linux`
--- `android|armeabi-v7a,!iphoneos@macosx,!linux|x86_64`
+-- `android|armeabi-v7a,!bsd@macosx,!linux|x86_64`
 -- `!android|armeabi-v7a@!linux|!x86_64`
 -- `!linux|*`
 --
@@ -145,7 +145,7 @@ end
 -- e.g.
 -- !wasm|!arm* and !cross|!arm*
 -- wasm|!arm* or cross
--- (!macosx and !iphoneos) or (!linux|!arm* and !cross|!arm*)
+-- (!macosx and !bsd) or (!linux|!arm* and !cross|!arm*)
 --
 function _match_script(pattern, opt)
     local idx = 0

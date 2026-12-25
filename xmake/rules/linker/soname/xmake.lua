@@ -23,7 +23,7 @@ rule("linker.soname")
         local soname = target:soname()
         if target:is_shared() and soname then
             if target:has_tool("sh", "gcc", "gxx", "clang", "clangxx") then
-                if target:is_plat("macosx", "iphoneos", "watchos", "appletvos") then
+                if target:is_plat("macosx") then
                     target:add("shflags", "-Wl,-install_name,@rpath/" .. soname, {force = true})
                 else
                     target:add("shflags", "-Wl,-soname," .. soname, {force = true})
