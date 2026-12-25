@@ -51,13 +51,10 @@
 │       ├── cl.lua
 │       ├── clang.lua
 │       ├── clangxx.lua
-│       ├── dmd.lua
 │       ├── gcc.lua
 │       ├── gccgo.lua
-│       ├── gdc.lua
 │       ├── go.lua
 │       ├── gxx.lua
-│       ├── ldc.lua
 │       ├── lib.lua
 │       ├── link.lua
 │       ├── ml.lua
@@ -215,7 +212,6 @@
 ./xmake/languages/
 ├── asm
 ├── c++
-├── dlang
 ├── golang
 ├── msrc
 ├── objc++
@@ -243,10 +239,6 @@
 │   ├── shared_library_tbox
 │   ├── static_library
 │   └── static_library_tbox
-├── dlang
-│   ├── console
-│   ├── shared_library
-│   └── static_library
 ├── go
 │   ├── console
 │   └── static_library

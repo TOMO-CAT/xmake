@@ -235,7 +235,7 @@ function _instance:_sysflags(toolkind, flagkind)
             end
         end
     end
-    -- maybe it's linker flags, ld -> ldflags, dcld -> dcldflags
+    -- maybe it's linker flags, ld -> ldflags, rcld -> rcldflags
     if #sysflags == 0 then
         table.join2(sysflags, self:get(toolkind .. "flags"))
     end

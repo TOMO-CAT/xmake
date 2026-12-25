@@ -22,7 +22,7 @@
 import("lib.detect.find_program")
 import("lib.detect.find_programver")
 
--- find dmd
+-- find sdar
 --
 -- @param opt   the argument options, e.g. {version = true}
 --
@@ -30,7 +30,7 @@ import("lib.detect.find_programver")
 --
 -- @code
 --
--- local dmd = find_sdar()
+-- local sdar = find_sdar()
 --
 -- @endcode
 --
