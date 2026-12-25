@@ -28,9 +28,6 @@ jobs:
           bash scripts/install.sh --runtime=lua
           xmake --version
 
-      - uses: dlang-community/setup-dlang@v1
-        with:
-          compiler: dmd-latest
       - uses: little-core-labs/get-git-tag@v3.0.2
         id: tagName
 

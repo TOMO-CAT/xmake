@@ -572,9 +572,9 @@ end
 -- e.g.
 --
 -- {
---      binary = {"ld", "gcld", "dcld"}
--- ,    static = {"ar", "gcar", "dcar"}
--- ,    shared = {"sh", "dcsh"}
+--      binary = {"ld", "gcld", "rcld"}
+-- ,    static = {"ar", "gcar", "rcar"}
+-- ,    shared = {"sh", "rcsh"}
 -- }
 --
 function language.targetkinds()
@@ -612,7 +612,6 @@ end
 -- ,    go          = "gc"
 -- ,    as          = "as"
 -- ,    rust        = "rc"
--- ,    d           = "dc"
 -- }
 --
 function language.langkinds()

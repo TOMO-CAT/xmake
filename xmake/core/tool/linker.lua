@@ -40,7 +40,7 @@ local compiler  = require("tool/compiler")
 -- add flags from the toolchains
 function linker:_add_flags_from_toolchains(flags, targetkind, target)
 
-    -- attempt to add special language flags first for target kind, e.g. binary.go.gcldflags, static.dcarflags
+    -- attempt to add special language flags first for target kind, e.g. binary.go.gcldflags, static.gcarflags
     if targetkind then
         local toolkind = self:kind()
         local toolname = self:name()
@@ -62,7 +62,7 @@ end
 function linker:_add_flags_from_linker(flags)
     local toolkind = self:kind()
     for _, flagkind in ipairs(self:_flagkinds()) do
-        -- attempt to add special language flags first, e.g. gcldflags, dcarflags
+        -- attempt to add special language flags first, e.g. gcldflags, gcarflags
         table.join2(flags, self:get(toolkind .. 'flags') or self:get(flagkind))
     end
 end
