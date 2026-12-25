@@ -155,7 +155,6 @@ gh pr checks --watch
 Key CI workflows in `.github/workflows/`:
 
 - `Linux` (`linux.yml`), `Linux (Luajit)` (`linux_luajit.yml`), `Linux (Arm64)` (`linux_arm64.yml`)
-- `macOS (x86_64)` (`macos.yml`), `macOS (arm64)` (`macos_arm64.yml`)
 - `Archlinux`, `Fedora`, `FreeBSD`, `Cosmocc (x86_64)`
 - `Run Example Script` (`example.yml`)
 - `Run xutil ut` (`xutil_ut.yml`)
