@@ -87,13 +87,8 @@ function _find_arch(plat, arch)
             arch = project.default_arch(plat)
         end
         if not arch then
-            local appledev = config.get("appledev")
             if plat == "android" then
                 arch = "armeabi-v7a"
-            elseif plat == "iphoneos" or plat == "appletvos" or plat == "applexros" then
-                arch = appledev == "simulator" and os.arch() or "arm64"
-            elseif plat == "watchos" then
-                arch = appledev == "simulator" and os.arch() or "armv7k"
             elseif plat == "wasm" then
                 arch = "wasm32"
             elseif plat == "harmony" then
@@ -120,7 +115,7 @@ end
 --   local result = find_platform()
 --
 -- find the default architecture from the given platform:
---   local result = find_platform({plat = "iphoneos"})
+--   local result = find_platform({plat = "linux"})
 --
 -- @endcode
 --

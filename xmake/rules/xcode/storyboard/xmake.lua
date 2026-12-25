@@ -75,11 +75,6 @@ rule("xcode.storyboard")
                 table.insert(argv, "--target-device")
                 table.insert(argv, "mac")
             end
-        elseif target:is_plat("iphoneos") then
-            table.insert(argv, "--target-device")
-            table.insert(argv, "iphone")
-            table.insert(argv, "--target-device")
-            table.insert(argv, "ipad")
         else
             assert("unknown device!")
         end

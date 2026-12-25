@@ -52,7 +52,7 @@ function menu_options()
         {nil, "packages",   "vs", nil, "The packages list.",
                                        "e.g.",
                                        "    - xrepo remove zlib boost",
-                                       "    - xrepo remove -p iphoneos -a arm64 \"zlib >=1.2.0\"",
+                                       "    - xrepo remove -p macosx -a arm64 \"zlib >=1.2.0\"",
                                        "    - xrepo remove -p android -m debug \"pcre2 10.x\"",
                                        "    - xrepo remove conan::zlib/1.2.11 vcpkg::zlib"}
     }

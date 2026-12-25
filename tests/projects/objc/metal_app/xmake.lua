@@ -13,10 +13,4 @@ target("HelloTriangle")
         add_files("Application/macOS/Base.lproj/*.storyboard")
         add_defines("TARGET_MACOS")
         add_frameworks("AppKit")
-    elseif is_plat("iphoneos") then
-        add_files("Application/*.m")
-        add_files("Application/iOS/Info.plist")
-        add_files("Application/iOS/Base.lproj/*.storyboard")
-        add_frameworks("UIKit")
-        add_defines("TARGET_IOS")
     end

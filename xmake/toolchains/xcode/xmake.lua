@@ -63,5 +63,5 @@ toolchain("xcode")
         end
 
         -- load configurations
-        import("load_" .. toolchain:plat())(toolchain)
+        import("load_macosx")(toolchain)
     end)

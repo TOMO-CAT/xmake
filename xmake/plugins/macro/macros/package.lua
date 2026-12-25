@@ -40,7 +40,7 @@ local options =
 -- xmake m package
 -- xmake m package -f "-m debug"
 -- xmake m package -p linux
--- xmake m package -p iphoneos -f "-m debug --xxx ..." -o /tmp/xxx
+-- xmake m package -p macosx -f "-m debug --xxx ..." -o /tmp/xxx
 -- xmake m package -f \"--mode=debug\"
 --
 function main(argv)
@@ -82,8 +82,8 @@ function main(argv)
         os.execv(os.programfile(), argv)
     end
 
-    -- package universal for iphoneos, watchos ...
-    if plat == "iphoneos" or plat == "watchos" or plat == "macosx" then
+    -- package universal for macosx
+    if plat == "macosx" then
 
         config.load()
         os.cd(project.directory())

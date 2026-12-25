@@ -120,8 +120,7 @@ function _conan_get_arch(arch)
                  ["armv7-a"]     = "armv7",  -- for android, deprecated
                  ["armeabi"]     = "armv7",  -- for android, removed in ndk r17
                  ["armeabi-v7a"] = "armv7",  -- for android
-                 armv7s          = "armv7s", -- for iphoneos
-                 arm64           = "armv8",  -- for iphoneos
+                 arm64           = "armv8",
                  ["arm64-v8a"]   = "armv8",  -- for android
                  mips            = "mips",
                  mips64          = "mips64"}
@@ -133,7 +132,6 @@ function _conan_get_os(plat)
     local map = {macosx   = "Macos",
                  linux    = "Linux",
                  cross    = "Linux",
-                 iphoneos = "iOS",
                  android  = "Android"}
     return assert(map[plat], "unknown os(%s)!", plat)
 end
@@ -169,26 +167,7 @@ function _conan_generate_compiler_profile(profile, configs, opt)
     local plat = opt.plat
     local arch = opt.arch
     local runtimes = configs.runtimes
-    if plat == "iphoneos" then
-        local target_minver = nil
-        local xcode = toolchain.load("xcode", {plat = plat, arch = arch})
-        if xcode then
-            target_minver = xcode:config("target_minver")
-        end
-        if target_minver and tonumber(target_minver) > 10 and (arch == "armv7" or arch == "armv7s" or arch == "x86") then
-            target_minver = "10" -- iOS 10 is the maximum deployment target for 32-bit targets
-        end
-        if target_minver then
-            profile:print("os.version=" .. target_minver)
-        end
-        local simulator = xcode:config("appledev") == "simulator"
-        profile:print("os.sdk=" .. (simulator and "iphonesimulator" or "iphoneos"))
-        profile:print("compiler=clang")
-        local version = _conan_get_compiler_version("clang")
-        if version then
-            profile:print("compiler.version=" .. version)
-        end
-    elseif plat == "android" then
+    if plat == "android" then
         local ndk = toolchain.load("ndk", {plat = plat, arch = arch})
         local ndk_sdkver = ndk:config("ndk_sdkver")
         if ndk_sdkver then

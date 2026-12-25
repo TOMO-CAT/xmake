@@ -48,8 +48,6 @@ function _get_configs(package, configs, opt)
         configs.target_os = "linux"
     elseif package:is_plat("macosx") then
         configs.target_os = "mac"
-    elseif package:is_plat("iphoneos") then
-        configs.target_os = "ios"
     elseif package:is_plat("android") then
         configs.target_os = "android"
     end

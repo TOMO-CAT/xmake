@@ -201,11 +201,9 @@
 ./xmake/platforms/
 ├── android   # 基于 android ndk 的编译
 ├── cross     # 主要用于交叉编译
-├── iphoneos  # ios 平台的编译，支持模拟器架构
 ├── linux     # linux 平台，也支持 linux 环境的交叉编译工具链
 ├── macosx    # macosx 的环境编译
 ├── mingw     # 基于 mingw 工具链的编译，支持 windows/macosx/linux 下的 mingw
-├── watchos   # apple watch 平台的编译
 └── windows   # windows 平台的编译，可直接在 cmd 终端下进行，不需要 cygwin/msys 支持
 ```
 

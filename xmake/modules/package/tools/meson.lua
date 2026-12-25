@@ -77,7 +77,7 @@ function _insert_cross_configs(package, file, opt)
     file:print("[host_machine]")
     if opt.host_machine then
         file:print("%s", opt.host_machine)
-    elseif package:is_plat("iphoneos", "macosx") then
+    elseif package:is_plat("macosx") then
         local cpu
         local cpu_family
         if package:is_arch("arm64") then

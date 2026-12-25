@@ -63,7 +63,7 @@ function main(opt)
     local program = find_program(opt.program or "strip", opt)
     if not program then
         -- find strip of xcode without `--version`
-        if is_plat("macosx", "iphoneos", "watchos") or is_host("macosx") then
+        if is_plat("macosx") or is_host("macosx") then
             opt.force = true
             opt.check = _check_strip_of_xcode
             program = find_program(opt.program or "strip", opt)

@@ -13,7 +13,7 @@
 --
 -- 2. How to configure project?
 --
---   $ xmake f -p [macosx|linux|iphoneos ..] -a [x86_64|i386|arm64 ..] -m [debug|release]
+--   $ xmake f -p [linux|macosx ..] -a [x86_64|i386|arm64 ..] -m [debug|release]
 --
 -- 3. Where is the build output directory?
 --

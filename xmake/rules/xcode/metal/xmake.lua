@@ -45,24 +45,6 @@ rule("xcode.metal")
             local airarch = target:is_arch("x86_64", "arm64") and "air64" or "air32"
             if target:is_plat("macosx") then
                 table.insert(argv, airarch .. "-apple-macos" .. target_minver)
-            elseif target:is_plat("iphoneos") then
-                local airtarget = airarch .. "-apple-ios" .. target_minver
-                if target:is_arch("x86_64", "i386") then
-                    airtarget = airtarget .. "-simulator"
-                end
-                table.insert(argv, airtarget)
-            elseif target:is_plat("watchos") then
-                local airtarget = airarch .. "-apple-watchos" .. target_minver
-                if target:is_arch("x86_64", "i386") then
-                    airtarget = airtarget .. "-simulator"
-                end
-                table.insert(argv, airtarget)
-            elseif target:is_plat("appletvos") then
-                local airtarget = airarch .. "-apple-tvos" .. target_minver
-                if target:is_arch("x86_64", "i386") then
-                    airtarget = airtarget .. "-simulator"
-                end
-                table.insert(argv, airtarget)
             end
         end
         if xcode_sysroot then

@@ -53,7 +53,7 @@ end
 -- @param name  the package name
 --              e.g. zlib 1.12.x (try all), xmake::zlib 1.12.x, brew::zlib, brew::pcre/libpcre16, vcpkg::zlib, conan::OpenSSL/1.0.2n@conan/stable
 -- @param opt   the options
---              e.g. { verbose = false, force = false, plat = "iphoneos", arch = "arm64", mode = "debug", require_version = "1.0.x", version = true,
+--              e.g. { verbose = false, force = false, plat = "macosx", arch = "arm64", mode = "debug", require_version = "1.0.x", version = true,
 --                     external = true, -- we use sysincludedirs instead of includedirs as results
 --                     linkdirs = {"/usr/lib"}, includedirs = "/usr/include", links = {"ssl"}, includes = {"ssl.h"}
 --                     packagedirs = {"/tmp/packages"}, system = true, cachekey = "xxxx"
@@ -65,7 +65,7 @@ end
 --
 -- local package = find_package("openssl")
 -- local package = find_package("openssl", {require_version = "1.0.*", version = true})
--- local package = find_package("openssl", {plat = "iphoneos"})
+-- local package = find_package("openssl", {plat = "macosx"})
 -- local package = find_package("openssl", {linkdirs = {"/usr/lib", "/usr/local/lib"}, includedirs = "/usr/local/include", version = "1.0.1"})
 -- local package = find_package("openssl", {linkdirs = {"/usr/lib", "/usr/local/lib", links = {"ssl", "crypto"}, includes = {"ssl.h"}})
 --

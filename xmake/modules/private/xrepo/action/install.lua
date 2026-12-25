@@ -79,7 +79,7 @@ function menu_options()
                                        "e.g.",
                                        "    - xrepo install zlib boost",
                                        "    - xrepo install /tmp/zlib.lua",
-                                       "    - xrepo install -p iphoneos -a arm64 \"zlib >=1.2.0\"",
+                                       "    - xrepo install -p macosx -a arm64 \"zlib >=1.2.0\"",
                                        "    - xrepo install -p android [--ndk=/xxx] -m debug \"pcre2 10.x\"",
                                        "    - xrepo install conan::zlib/1.2.11 vcpkg::zlib",
                                         values = function (complete, opt) return import("private.xrepo.quick_search.completion")(complete, opt) end}

@@ -35,14 +35,14 @@ function _get_all_depends_by_objdump(binaryfile, opt)
     if objdump then
         local binarydir = path.directory(binaryfile)
         local argv = {"-p", binaryfile}
-        if plat == "macosx" or plat == "iphoneos" or plat == "appletvos" or plat == "watchos" then
+        if plat == "macosx" then
             argv = {"--macho", "--dylibs-used", binaryfile}
         end
         local result = try { function () return os.iorunv(objdump.program, argv) end }
         if result then
             for _, line in ipairs(result:split("\n")) do
                 line = line:trim()
-                if plat == "macosx" or plat == "iphoneos" or plat == "appletvos" or plat == "watchos" then
+                if plat == "macosx" then
                     local filename = line:match(".-%.dylib") or line:match(".-%.framework")
                     if filename then
                         depends = depends or {}
@@ -140,8 +140,8 @@ function _get_all_depends_by_readelf(binaryfile, opt)
     return depends
 end
 
--- $ otool -L build/iphoneos/arm64/release/test
--- build/iphoneos/arm64/release/test:
+-- $ otool -L build/macosx/arm64/release/test
+-- build/macosx/arm64/release/test:
 --        @rpath/libfoo.dylib (compatibility version 0.0.0, current version 0.0.0)
 --        /System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 2048.1.101)
 --        /usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
@@ -151,7 +151,7 @@ end
 function _get_all_depends_by_otool(binaryfile, opt)
     local plat = opt.plat or os.host()
     local arch = opt.arch or os.arch()
-    if plat ~= "macosx" and plat ~= "iphoneos" and plat ~= "appletvos" and plat ~= "watchos" then
+    if plat ~= "macosx" then
         return
     end
     local depends

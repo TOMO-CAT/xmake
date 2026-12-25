@@ -380,17 +380,7 @@ function _get_configs_for_appleos(package, configs, opt)
     envs.CMAKE_EXE_LINKER_FLAGS = _get_ldflags(package, opt)
     envs.CMAKE_SHARED_LINKER_FLAGS = _get_shflags(package, opt)
     -- https://cmake.org/cmake/help/v3.17/manual/cmake-toolchains.7.html#id25
-    if package:is_plat("watchos") then
-        envs.CMAKE_SYSTEM_NAME = "watchOS"
-        if package:is_arch("x86_64", "i386") then
-            envs.CMAKE_OSX_SYSROOT = "watchsimulator"
-        end
-    elseif package:is_plat("iphoneos") then
-        envs.CMAKE_SYSTEM_NAME = "iOS"
-        if package:is_arch("x86_64", "i386") then
-            envs.CMAKE_OSX_SYSROOT = "iphonesimulator"
-        end
-    elseif package:is_cross() then
+    if package:is_cross() then
         envs.CMAKE_SYSTEM_NAME = "Darwin"
         envs.CMAKE_SYSTEM_PROCESSOR = _get_cmake_system_processor(package)
     end
@@ -766,10 +756,9 @@ function _get_configs(package, configs, opt)
     _get_configs_for_generator(package, configs, opt)
     if package:is_plat("android") then
         _get_configs_for_android(package, configs, opt)
-    elseif package:is_plat("iphoneos", "watchos") or
+    elseif package:is_plat("macosx") and
         -- for cross-compilation on macOS, @see https://github.com/xmake-io/xmake/issues/2804
-        (package:is_plat("macosx") and
-            (get_config("appledev") or not package:is_arch(os.subarch()))) then
+        (get_config("appledev") or not package:is_arch(os.subarch())) then
         _get_configs_for_appleos(package, configs, opt)
     elseif package:is_plat("wasm") then
         _get_configs_for_wasm(package, configs, opt)

@@ -21,13 +21,6 @@ function test_build:build(argv)
     os.exec("xmake m -l")
     os.exec("xmake m buildtest")
     os.exec("xmake m -d buildtest")
-
-    -- test iphoneos?
-    if argv and argv.iphoneos then
-        if is_host("macosx") then
-            os.exec("xmake m package -p iphoneos")
-        end
-    end
 end
 
 function main()

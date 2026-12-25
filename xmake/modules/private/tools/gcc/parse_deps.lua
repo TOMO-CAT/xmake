@@ -71,7 +71,7 @@ end
 --  src/tbox/libc/string/../../prefix/prefix.h \
 --  src/tbox/libc/string/../../prefix/config.h \
 --  src/tbox/libc/string/../../prefix/../config.h \
---  build/iphoneos/x86_64/release/tbox.config.h \
+--  build/linux/x86_64/release/tbox.config.h \
 --
 -- with c++ modules (gcc):
 -- build/.objs/dependence/linux/x86_64/release/src/foo.mpp.o: src/foo.mpp\

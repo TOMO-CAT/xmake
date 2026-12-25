@@ -51,41 +51,11 @@ function _run_on_macosx(target, opt)
     os.cd(oldir)
 end
 
--- run on simulator
-function _run_on_simulator(target, opt)
-
-    -- get devices list
-    local list = try { function () return os.iorun("xcrun simctl list") end}
-    assert(list, "simulator devices not found!")
-
-    -- find the booted devices
-    local name, deviceid
-    for _, line in ipairs(list:split('\n', {plain = true})) do
-        if line:find("(Booted)", 1, true) then
-            line = line:trim()
-            name, deviceid = line:match("(.-)%s+%(([%w%-]+)%)")
-            if name and deviceid then
-                break
-            end
-        end
-    end
-    assert(name and deviceid, "booted simulator devices not found!")
-
-    -- do launch on first simulator device
-    local bundle_identifier = target:values("xcode.bundle_identifier") or get_config("xcode_bundle_identifier") or "io.xmake." .. target:name()
-    if bundle_identifier then
-        print("running %s application on %s (%s) ..", target:name(), name, deviceid)
-        os.execv("xcrun", {"simctl", "launch", "--console", deviceid, bundle_identifier})
-    end
-end
-
 -- main entry
 function main (target, opt)
     if target:is_plat("macosx") then
         _run_on_macosx(target, opt)
-    elseif target:is_plat("iphoneos") and target:is_arch("x86_64", "i386") then
-        _run_on_simulator(target, opt)
     else
-        raise("we can only run application on macOS or simulator!")
+        raise("we can only run application on macOS!")
     end
 end

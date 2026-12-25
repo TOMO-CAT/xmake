@@ -22,28 +22,6 @@
 import("lib.detect.find_tool")
 import("core.cache.global_detectcache")
 
--- get mobile provision name
-function _get_mobile_provision_name(provision)
-    local p = provision:find("<key>Name</key>", 1, true)
-    if p then
-        local e = provision:find("</string>", p, true)
-        if e then
-            return provision:sub(p, e + 9):match("<string>(.*)</string>")
-        end
-    end
-end
-
--- get mobile provision entitlements
-function _get_mobile_provision_entitlements(provision)
-    local p = provision:find("<key>Entitlements</key>", 1, true)
-    if p then
-        local e = provision:find("</dict>", p, true)
-        if e then
-            return provision:sub(p, e + 7):match("(<dict>.*</dict>)")
-        end
-    end
-end
-
 -- get codesign identities
 function codesign_identities()
     local identities = global_detectcache:get2("codesign", "identities")
@@ -79,32 +57,6 @@ function codesign_identities()
     return identities or nil
 end
 
--- get provision profiles only for mobile
-function mobile_provisions()
-    local mobile_provisions = global_detectcache:get2("codesign", "mobile_provisions")
-    local lastime = global_detectcache:get2("codesign", "lastime")
-    if type(lastime) == "number" and os.time() - lastime > 3 * 24 * 3600 then -- > 3 days
-        mobile_provisions = nil
-    end
-    if mobile_provisions == nil then
-        mobile_provisions = {}
-        local files = os.files("~/Library/MobileDevice/Provisioning Profiles/*.mobileprovision")
-        for _, file in ipairs(files) do
-            local results = try { function() return os.iorunv("/usr/bin/security", {"cms", "-D", "-i", file}) end }
-            if results then
-                local name = _get_mobile_provision_name(results)
-                if name then
-                    mobile_provisions[name] = results
-                end
-            end
-        end
-        global_detectcache:set2("codesign", "mobile_provisions", mobile_provisions or false)
-        global_detectcache:set2("codesign", "lastime", os.time())
-        global_detectcache:save()
-    end
-    return mobile_provisions or nil
-end
-
 -- dump all information of codesign
 function dump()
 
@@ -114,8 +66,6 @@ function dump()
     -- do dump
     print("==================================== codesign identities ====================================")
     print(codesign_identities())
-    print("===================================== mobile provisions =====================================")
-    print(mobile_provisions())
 end
 
 -- remove signature
@@ -135,7 +85,7 @@ function unsign(programdir)
 end
 
 -- main entry
-function main (programdir, codesign_identity, mobile_provision, opt)
+function main (programdir, codesign_identity, opt)
 
     -- only for macosx
     opt = opt or {}
@@ -164,27 +114,6 @@ function main (programdir, codesign_identity, mobile_provision, opt)
         end
     end
 
-    -- get entitlements for mobile
-    local entitlements
-    if codesign_identity and mobile_provision then
-        local provisions = mobile_provisions()
-        if provisions then
-            mobile_provision = provisions[mobile_provision]
-            if mobile_provision then
-                local entitlements_data = _get_mobile_provision_entitlements(mobile_provision)
-                if entitlements_data then
-                    entitlements = os.tmpfile() .. ".plist"
-                    io.writefile(entitlements, string.format([[<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-%s
-</plist>
-]], entitlements_data))
-                end
-            end
-        end
-    end
-
     -- do sign
     local argv = {"--force", "--timestamp=none"}
     if opt.deep then
@@ -192,13 +121,6 @@ function main (programdir, codesign_identity, mobile_provision, opt)
     end
     table.insert(argv, "--sign")
     table.insert(argv, sign)
-    if entitlements then
-        table.insert(argv, "--entitlements")
-        table.insert(argv, entitlements)
-    end
     table.insert(argv, programdir)
     os.vrunv(codesign.program, argv, {envs = {CODESIGN_ALLOCATE = codesign_allocate}})
-    if entitlements then
-        os.tryrm(entitlements)
-    end
 end

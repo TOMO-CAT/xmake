@@ -46,7 +46,7 @@ function menu_options()
         {nil, "packages",   "vs", nil, "The packages list.",
                                        "e.g.",
                                        "    - xrepo import zlib boost",
-                                       "    - xrepo import -p iphoneos -a arm64 \"zlib >=1.2.0\"",
+                                       "    - xrepo import -p macosx -a arm64 \"zlib >=1.2.0\"",
                                        "    - xrepo import -p android -m debug \"pcre2 10.x\"",
                                        "    - xrepo import conan::zlib/1.2.11 vcpkg::zlib"}
     }

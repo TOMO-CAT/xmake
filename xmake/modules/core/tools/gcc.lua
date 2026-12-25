@@ -59,7 +59,7 @@ function init(self)
     })
 
     -- for macho target
-    if self:is_plat("macosx", "iphoneos") then
+    if self:is_plat("macosx") then
         self:add("mapflags", {
             ["-s"] = "-Wl,-x"
         })
@@ -87,7 +87,7 @@ function nf_strip(self, level)
         debug = "-Wl,-S"
     ,   all   = "-s"
     }
-    if self:is_plat("macosx", "iphoneos", "watchos", "appletvos", "applexros") then
+    if self:is_plat("macosx") then
         maps.all = {"-Wl,-x", "-Wl,-dead_strip"}
     end
     return maps[level]
@@ -572,7 +572,7 @@ function linkargv(self, objectfiles, targetkind, targetfile, flags, opt)
 
     -- add rpath for dylib (macho), e.g. -install_name @rpath/file.dylib
     local flags_extra = {}
-    if targetkind == "shared" and self:is_plat("macosx", "iphoneos", "watchos") then
+    if targetkind == "shared" and self:is_plat("macosx") then
         if not table.contains(flags, "-install_name") then
             table.insert(flags_extra, "-install_name")
             table.insert(flags_extra, "@rpath/" .. path.filename(targetfile))

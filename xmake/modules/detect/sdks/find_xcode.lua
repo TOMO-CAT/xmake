@@ -38,44 +38,13 @@ end
 function _find_xcode_sdkver(sdkdir, opt)
 
     -- select platform sdkdir
-    local plat = opt.plat
-    local arch = opt.arch
-    local platsdkdir = nil
-    if plat == "iphoneos" then
-        if arch == "i386" or arch == "x86_64" then
-            platsdkdir = "Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator*.*.sdk"
-        else
-            platsdkdir = "Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS*.*.sdk"
-        end
-    elseif plat == "watchos" then
-        if arch == "i386" or arch == "x86_64" then
-            platsdkdir = "Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator*.*.sdk"
-        else
-            platsdkdir = "Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS*.*.sdk"
-        end
-    elseif plat == "appletvos" then
-        if arch == "i386" or arch == "x86_64" then
-            platsdkdir = "Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator*.*.sdk"
-        else
-            platsdkdir = "Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS*.*.sdk"
-        end
-    elseif plat == "applexros" then
-        if arch == "i386" or arch == "x86_64" then
-            platsdkdir = "Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator*.*.sdk"
-        else
-            platsdkdir = "Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS*.*.sdk"
-        end
-    else
-        platsdkdir = "Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX*.*.sdk"
-    end
+    local platsdkdir = "Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX*.*.sdk"
 
     -- attempt to find the platform directory and get sdk version
-    if platsdkdir then
-	    local dir = find_directory(platsdkdir, sdkdir)
-        if dir then
-            local basename = path.basename(dir)
-            return basename:match("%d+%.%d+")
-        end
+    local dir = find_directory(platsdkdir, sdkdir)
+    if dir then
+        local basename = path.basename(dir)
+        return basename:match("%d+%.%d+")
     end
 end
 
@@ -122,7 +91,7 @@ function _find_xcode(sdkdir, opt)
     local target_minver = _find_target_minver(sdkdir, sdkver, opt)
 
     -- find codesign
-    local codesign_identity, mobile_provision
+    local codesign_identity
     if opt.find_codesign then
 
         -- find codesign identity
@@ -139,28 +108,8 @@ function _find_xcode(sdkdir, opt)
                 end
             end
         end
-
-        -- find mobile provision only for iphoneos
-        if opt.plat == "iphoneos" then
-            local mobile_provisions = codesign.mobile_provisions()
-            if mobile_provisions then
-                mobile_provision = config.get("xcode_mobile_provision")
-                if mobile_provision == nil then -- we will disable mobile_provision if be false
-                    mobile_provision = global.get("xcode_mobile_provision")
-                end
-                if mobile_provision == nil then
-                    for provision, _ in pairs(mobile_provisions) do
-                        mobile_provision = provision
-                        break
-                    end
-                -- valid mobile provision not found? reset it
-                elseif not mobile_provisions[mobile_provision] then
-                    mobile_provision = nil
-                end
-            end
-        end
     end
-    return {sdkdir = sdkdir, sdkver = sdkver, target_minver = target_minver, codesign_identity = codesign_identity, mobile_provision = mobile_provision}
+    return {sdkdir = sdkdir, sdkver = sdkver, target_minver = target_minver, codesign_identity = codesign_identity}
 end
 
 -- find xcode toolchain
