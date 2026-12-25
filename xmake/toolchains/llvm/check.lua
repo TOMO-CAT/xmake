@@ -19,38 +19,7 @@
 --
 
 -- imports
-import("core.project.config")
-import("lib.detect.find_path")
-import("lib.detect.find_tool")
-import("detect.sdks.find_xcode")
 import("detect.sdks.find_cross_toolchain")
-
--- find xcode on macos
-function _find_xcode(toolchain)
-
-    -- find xcode
-    local xcode_sdkver = toolchain:config("xcode_sdkver") or config.get("xcode_sdkver")
-    local xcode = find_xcode(toolchain:config("xcode") or config.get("xcode"), {force = true, verbose = true,
-                                                   find_codesign = false,
-                                                   sdkver = xcode_sdkver,
-                                                   plat = toolchain:plat(),
-                                                   arch = toolchain:arch()})
-    if not xcode then
-        cprint("checking for Xcode directory ... ${color.nothing}${text.nothing}")
-        return
-    end
-
-    -- xcode found
-    xcode_sdkver = xcode.sdkver
-    if toolchain:is_global() then
-        config.set("xcode", xcode.sdkdir, {force = true, readonly = true})
-        cprint("checking for Xcode directory ... ${color.success}%s", xcode.sdkdir)
-    end
-    toolchain:config_set("xcode", xcode.sdkdir)
-    toolchain:config_set("xcode_sdkver", xcode_sdkver)
-    toolchain:configs_save()
-    cprint("checking for SDK version of Xcode for %s (%s) ... ${color.success}%s", toolchain:plat(), toolchain:arch(), xcode_sdkver)
-end
 
 -- check the cross toolchain
 function main(toolchain)
@@ -64,15 +33,6 @@ function main(toolchain)
             sdkdir = path.directory(bindir)
         elseif is_host("linux") and os.isfile("/usr/bin/llvm-ar") then
             sdkdir = "/usr"
-        elseif is_host("macosx") then
-            if os.arch() == "arm64" then
-                bindir = find_path("llvm-ar", "/opt/homebrew/opt/llvm/bin")
-            else
-                bindir = find_path("llvm-ar", "/usr/local/Cellar/llvm/*/bin")
-            end
-            if bindir then
-                sdkdir = path.directory(bindir)
-            end
         end
     end
 
@@ -99,9 +59,5 @@ function main(toolchain)
         raise("llvm toolchain not found!")
     end
 
-    -- attempt to find xcode to pass `-isysroot` on macos
-    if toolchain:is_plat("macosx") then
-        _find_xcode(toolchain)
-    end
     return cross_toolchain
 end

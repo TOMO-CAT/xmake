@@ -19,27 +19,8 @@
 --
 
 -- imports
-import("core.tool.compiler")
 import("lib.detect.find_program")
-
--- check strip of xcode
-function _check_strip_of_xcode(program)
-
-    -- make an stub source file
-    local objectfile    = os.tmpfile() .. ".o"
-    local sourcefile    = os.tmpfile() .. ".c"
-    io.writefile(sourcefile, "int test(void)\n{return 0;}")
-
-    -- compile it
-    compiler.compile(sourcefile, objectfile)
-
-    -- archive it
-    os.runv(program, {"-S", objectfile})
-
-    -- remove files
-    os.rm(objectfile)
-    os.rm(sourcefile)
-end
+import("lib.detect.find_programver")
 
 -- find strip
 --
@@ -50,7 +31,7 @@ end
 -- @code
 --
 -- local strip = find_strip()
--- local strip, version = find_strip({program = "xcrun -sdk macosx strip", version = true})
+-- local strip, version = find_strip({program = "llvm-strip", version = true})
 --
 -- @endcode
 --
@@ -59,16 +40,7 @@ function main(opt)
     -- init options
     opt = opt or {}
 
-    -- attempt to find gnu strip first with `--version`
     local program = find_program(opt.program or "strip", opt)
-    if not program then
-        -- find strip of xcode without `--version`
-        if is_plat("macosx") or is_host("macosx") then
-            opt.force = true
-            opt.check = _check_strip_of_xcode
-            program = find_program(opt.program or "strip", opt)
-        end
-    end
 
     -- find program version
     local version = nil

@@ -20,7 +20,7 @@
 
 platform("harmony")
     set_os("harmony")
-    set_hosts("macosx", "linux", "windows")
+    set_hosts("linux", "windows")
     set_archs("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 
     set_formats("static", "lib$(name).a")

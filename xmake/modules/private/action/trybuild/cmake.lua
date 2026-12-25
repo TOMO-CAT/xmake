@@ -73,17 +73,7 @@ end
 
 -- is cross compilation?
 function _is_cross_compilation()
-    if not is_plat(os.subhost()) then
-        return true
-    end
-    if is_plat("macosx") and not is_arch(os.subarch()) then
-        return true
-    end
-    return false
-end
-
-function _get_cmake_system_processor()
-    return os.subarch()
+    return not is_plat(os.subhost())
 end
 
 -- get configs for windows
@@ -126,33 +116,6 @@ function _get_configs_for_android(configs)
         table.insert(configs, "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH")
         table.insert(configs, "-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH")
         table.insert(configs, "-DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER")
-    end
-end
-
--- get configs for appleos
-function _get_configs_for_appleos(configs)
-    local envs                     = {}
-    local cflags                   = table.join(table.wrap(_get_buildenv("cxflags")), _get_buildenv("cflags"))
-    local cxxflags                 = table.join(table.wrap(_get_buildenv("cxflags")), _get_buildenv("cxxflags"))
-    envs.CMAKE_C_FLAGS             = table.concat(cflags, ' ')
-    envs.CMAKE_CXX_FLAGS           = table.concat(cxxflags, ' ')
-    envs.CMAKE_ASM_FLAGS           = table.concat(table.wrap(_get_buildenv("asflags")), ' ')
-    envs.CMAKE_STATIC_LINKER_FLAGS = table.concat(table.wrap(_get_buildenv("arflags")), ' ')
-    envs.CMAKE_EXE_LINKER_FLAGS    = table.concat(table.wrap(_get_buildenv("ldflags")), ' ')
-    envs.CMAKE_SHARED_LINKER_FLAGS = table.concat(table.wrap(_get_buildenv("shflags")), ' ')
-    -- https://cmake.org/cmake/help/v3.17/manual/cmake-toolchains.7.html#id25
-    if _is_cross_compilation() then
-        envs.CMAKE_SYSTEM_NAME = "Darwin"
-        envs.CMAKE_SYSTEM_PROCESSOR = _get_cmake_system_processor()
-    end
-    envs.CMAKE_FIND_ROOT_PATH_MODE_LIBRARY   = "BOTH"
-    envs.CMAKE_FIND_ROOT_PATH_MODE_INCLUDE   = "BOTH"
-    envs.CMAKE_FIND_ROOT_PATH_MODE_FRAMEWORK = "BOTH"
-    envs.CMAKE_FIND_ROOT_PATH_MODE_PROGRAM   = "NEVER"
-    -- avoid install bundle targets
-    envs.CMAKE_MACOSX_BUNDLE       = "NO"
-    for k, v in pairs(envs) do
-        table.insert(configs, "-D" .. k .. "=" .. v)
     end
 end
 
@@ -300,9 +263,6 @@ function _get_configs(opt)
     _get_configs_for_generator(configs, opt)
     if is_plat("android") then
         _get_configs_for_android(configs)
-    elseif is_plat("macosx") and (get_config("appledev") or not is_arch(os.subarch())) then
-        -- for cross-compilation on macOS, @see https://github.com/xmake-io/xmake/issues/2804
-        _get_configs_for_appleos(configs)
     elseif is_plat("wasm") then
         _get_configs_for_wasm(configs)
     elseif _is_cross_compilation() then

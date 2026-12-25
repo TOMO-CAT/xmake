@@ -56,7 +56,7 @@ function menu_options()
                                        "e.g.",
                                        "    - xrepo fetch zlib boost",
                                        "    - xrepo fetch /tmp/zlib.lua",
-                                       "    - xrepo fetch -p macosx -a arm64 \"zlib >=1.2.0\"",
+                                       "    - xrepo fetch -p linux -a arm64 \"zlib >=1.2.0\"",
                                        "    - xrepo fetch -p android -m debug \"pcre2 10.x\"",
                                        "    - xrepo fetch conan::zlib/1.2.11 vcpkg::zlib",
                                        "    - xrepo fetch brew::zlib",

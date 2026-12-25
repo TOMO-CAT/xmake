@@ -63,11 +63,6 @@ function menu_options()
         {category = "Cross Compilation Configuration"                        },
         {nil, "sdk",           "kv", nil, "Set the SDK directory of cross toolchain." },
         {nil, "toolchain",     "kv", nil, "Set the toolchain name."          },
-        {category = "XCode SDK Configuration"                                },
-        {nil, "xcode",         "kv", nil, "The Xcode Application Directory"  },
-        {nil, "xcode_sdkver",  "kv", nil, "The SDK Version for Xcode"        },
-        {nil, "target_minver", "kv", nil, "The Target Minimal Version"       },
-        {nil, "appledev",      "kv", nil, "The Apple Device Type", values = {"simulator", "iphone", "watchtv", "appletv", "catalyst"}},
         {category = "Debug Configuration"                                    },
         {'d', "debugdir",      "kv", nil, "The source directory of the current package for debugging. It will enable --force/--shallow by default."},
         {category = "Other Configuration"                                    },
@@ -79,7 +74,7 @@ function menu_options()
                                        "e.g.",
                                        "    - xrepo install zlib boost",
                                        "    - xrepo install /tmp/zlib.lua",
-                                       "    - xrepo install -p macosx -a arm64 \"zlib >=1.2.0\"",
+                                       "    - xrepo install -p linux -a arm64 \"zlib >=1.2.0\"",
                                        "    - xrepo install -p android [--ndk=/xxx] -m debug \"pcre2 10.x\"",
                                        "    - xrepo install conan::zlib/1.2.11 vcpkg::zlib",
                                         values = function (complete, opt) return import("private.xrepo.quick_search.completion")(complete, opt) end}
@@ -194,19 +189,6 @@ function _install_packages(packages)
     end
     if option.get("toolchain") then
         table.insert(config_argv, "--toolchain=" .. option.get("toolchain"))
-    end
-    -- for xcode
-    if option.get("xcode") then
-        table.insert(config_argv, "--xcode=" .. option.get("xcode"))
-    end
-    if option.get("xcode_sdkver") then
-        table.insert(config_argv, "--xcode_sdkver=" .. option.get("xcode_sdkver"))
-    end
-    if option.get("target_minver") then
-        table.insert(config_argv, "--target_minver=" .. option.get("target_minver"))
-    end
-    if option.get("appledev") then
-        table.insert(config_argv, "--appledev=" .. option.get("appledev"))
     end
     local envs = {}
     if #rcfiles > 0 then

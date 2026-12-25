@@ -71,12 +71,9 @@
 │   │   ├── find_pcre2.lua
 │   │   └── find_zlib.lua
 │   ├── sdks # 用于查找一些编译 sdk 环境
-│   │   ├── find_cross_toolchains.lua
-│   │   ├── find_ndk_sdkvers.lua
-│   │   ├── find_ndk_toolchains.lua
-│   │   ├── find_vstudio.lua
-│   │   ├── find_xcode_dir.lua
-│   │   └── find_xcode_sdkvers.lua
+│   │   ├── find_cross_toolchain.lua
+│   │   ├── find_ndk.lua
+│   │   └── find_qt.lua
 │   └── tools # 用于增强可执行工具的查找、特性检测
 │       ├── find_7z.lua
 │       ├── find_apt.lua

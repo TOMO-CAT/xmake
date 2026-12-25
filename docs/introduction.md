@@ -4,7 +4,6 @@
 
 ```bash
 $ xmake show -l toolchains
-xcode         Xcode IDE
 yasm          The Yasm Modular Assembler
 clang         A C language family frontend for LLVM
 go            Go Programming Language Compiler
@@ -44,7 +43,6 @@ hdk           Harmony SDK
 ## 支持平台
 
 * Windows (x86, x64, arm, arm64, arm64ec)
-* macOS (i386, x86_64, arm64)
 * Linux (i386, x86_64, arm, arm64, riscv, mips, 390x, sh4 ...)
 * *BSD (i386, x86_64)
 * Android (x86, x86_64, armeabi, armeabi-v7a, arm64-v8a)
@@ -82,7 +80,7 @@ hdk           Harmony SDK
 
 * [x] 跨平台支持
 * [x] 支持 clang, gcc 和交叉编译工具链
-* [x] 支持构建 android, ios, linux, win, macOS 程序
+* [x] 支持构建 Android、Linux 程序
 * [x] 除了编译工具链，无任何其他依赖
 * [x] 支持编译服务器负载均衡调度
 * [x] 支持大文件实时压缩传输 (lz4)

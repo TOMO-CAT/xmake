@@ -151,20 +151,6 @@ function _get_install_configs(argv)
     if option.get("ndk_cxxstl") then
         table.insert(argv, "--ndk_cxxstl=" .. option.get("ndk_cxxstl"))
     end
-
-    -- xcode
-    if config.get("xcode") then
-        table.insert(argv, "--xcode=" .. config.get("xcode"))
-    end
-    if config.get("xcode_sdkver") then
-        table.insert(argv, "--xcode_sdkver=" .. config.get("xcode_sdkver"))
-    end
-    if config.get("target_minver") then
-        table.insert(argv, "--target_minver=" .. config.get("target_minver"))
-    end
-    if config.get("appledev") then
-        table.insert(argv, "--appledev=" .. config.get("appledev"))
-    end
 end
 
 -- do clean
