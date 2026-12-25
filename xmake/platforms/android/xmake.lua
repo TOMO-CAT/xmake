@@ -20,7 +20,7 @@
 
 platform("android", function()
     set_os("android")
-    set_hosts("macosx", "linux", "windows")
+    set_hosts("linux", "windows")
 
     -- set archs, we use the latest android abi provided in android ndk now.
     -- we will continue to support the old abi architectures for old version ndk.

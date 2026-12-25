@@ -20,7 +20,7 @@
 
 platform("wasm")
     set_os("web")
-    set_hosts("macosx", "linux", "windows", "bsd")
+    set_hosts("linux", "windows", "bsd")
     set_archs("wasm32", "wasm64")
 
     set_formats("static", "lib$(name).a")

@@ -49,7 +49,7 @@ function menu_options()
         {nil, "packages",   "vs", nil, "The packages list.",
                                        "e.g.",
                                        "    - xrepo export zlib boost",
-                                       "    - xrepo export -p macosx -a arm64 \"zlib >=1.2.0\"",
+                                       "    - xrepo export -p linux -a arm64 \"zlib >=1.2.0\"",
                                        "    - xrepo export -p android -m debug \"pcre2 10.x\"",
                                        "    - xrepo export conan::zlib/1.2.11 vcpkg::zlib"}
     }

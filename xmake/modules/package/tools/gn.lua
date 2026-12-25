@@ -20,7 +20,6 @@
 
 -- imports
 import("core.base.option")
-import("core.tool.toolchain")
 import("lib.detect.find_tool")
 import("package.tools.ninja")
 
@@ -39,15 +38,8 @@ function _get_configs(package, configs, opt)
     configs = configs or {}
     configs.cc  = package:build_getenv("cc")
     configs.cxx = package:build_getenv("cxx")
-    if package:is_plat("macosx") then
-        configs.extra_ldflags = {"-lstdc++"}
-        local xcode = toolchain.load("xcode", {plat = package:plat(), arch = package:arch()})
-        configs.xcode_sysroot = xcode:config("xcode_sysroot")
-    end
     if package:is_plat("linux") then
         configs.target_os = "linux"
-    elseif package:is_plat("macosx") then
-        configs.target_os = "mac"
     elseif package:is_plat("android") then
         configs.target_os = "android"
     end

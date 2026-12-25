@@ -56,32 +56,5 @@ toolchain("llvm", function()
             toolchain:add("ldflags", march)
             toolchain:add("shflags", march)
         end
-
-        -- init flags for macOS
-        if toolchain:is_plat("macosx") then
-            local xcode_dir = get_config("xcode")
-            local xcode_sdkver = toolchain:config("xcode_sdkver")
-            local xcode_sdkdir = nil
-            if xcode_dir and xcode_sdkver then
-                xcode_sdkdir = xcode_dir ..
-                                   "/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX" ..
-                                   xcode_sdkver .. ".sdk"
-                toolchain:add("cxflags", {"-isysroot", xcode_sdkdir})
-                toolchain:add("mxflags", {"-isysroot", xcode_sdkdir})
-                toolchain:add("ldflags", {"-isysroot", xcode_sdkdir})
-                toolchain:add("shflags", {"-isysroot", xcode_sdkdir})
-            else
-                -- @see https://github.com/xmake-io/xmake/issues/1179
-                local macsdk =
-                    "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
-                if os.exists(macsdk) then
-                    toolchain:add("cxflags", {"-isysroot", macsdk})
-                    toolchain:add("mxflags", {"-isysroot", macsdk})
-                    toolchain:add("ldflags", {"-isysroot", macsdk})
-                    toolchain:add("shflags", {"-isysroot", macsdk})
-                end
-            end
-            toolchain:add("mxflags", "-fobjc-arc")
-        end
     end)
 end)

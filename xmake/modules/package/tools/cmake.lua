@@ -288,10 +288,6 @@ function _get_cmake_version()
     return cmake_version
 end
 
-function _get_cmake_system_processor(package)
-    return package:arch()
-end
-
 -- insert configs from envs
 function _insert_configs_from_envs(configs, envs, opt)
     opt = opt or {}
@@ -364,35 +360,6 @@ function _get_configs_for_android(package, configs, opt)
         table.insert(configs, "-DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER")
     end
     _get_configs_for_generic(package, configs, opt)
-end
-
--- get configs for appleos
-function _get_configs_for_appleos(package, configs, opt)
-    opt = opt or {}
-    local envs = {}
-    opt.cross = true
-    envs.CMAKE_C_FLAGS = _get_cflags(package, opt)
-    envs.CMAKE_CXX_FLAGS = _get_cxxflags(package, opt)
-    envs.CMAKE_ASM_FLAGS = _get_asflags(package, opt)
-    envs.CMAKE_STATIC_LINKER_FLAGS = table.concat(table.wrap(
-                                                      package:build_getenv(
-                                                          "arflags")), ' ')
-    envs.CMAKE_EXE_LINKER_FLAGS = _get_ldflags(package, opt)
-    envs.CMAKE_SHARED_LINKER_FLAGS = _get_shflags(package, opt)
-    -- https://cmake.org/cmake/help/v3.17/manual/cmake-toolchains.7.html#id25
-    if package:is_cross() then
-        envs.CMAKE_SYSTEM_NAME = "Darwin"
-        envs.CMAKE_SYSTEM_PROCESSOR = _get_cmake_system_processor(package)
-    end
-    envs.CMAKE_OSX_ARCHITECTURES = package:arch()
-    envs.CMAKE_FIND_ROOT_PATH_MODE_PACKAGE = "BOTH"
-    envs.CMAKE_FIND_ROOT_PATH_MODE_LIBRARY = "BOTH"
-    envs.CMAKE_FIND_ROOT_PATH_MODE_INCLUDE = "BOTH"
-    envs.CMAKE_FIND_ROOT_PATH_MODE_FRAMEWORK = "BOTH"
-    envs.CMAKE_FIND_ROOT_PATH_MODE_PROGRAM = "NEVER"
-    -- avoid install bundle targets
-    envs.CMAKE_MACOSX_BUNDLE = "NO"
-    _insert_configs_from_envs(configs, envs, opt)
 end
 
 -- get configs for wasm
@@ -756,10 +723,6 @@ function _get_configs(package, configs, opt)
     _get_configs_for_generator(package, configs, opt)
     if package:is_plat("android") then
         _get_configs_for_android(package, configs, opt)
-    elseif package:is_plat("macosx") and
-        -- for cross-compilation on macOS, @see https://github.com/xmake-io/xmake/issues/2804
-        (get_config("appledev") or not package:is_arch(os.subarch())) then
-        _get_configs_for_appleos(package, configs, opt)
     elseif package:is_plat("wasm") then
         _get_configs_for_wasm(package, configs, opt)
     elseif package:is_cross() then
