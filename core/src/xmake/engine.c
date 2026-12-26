@@ -31,11 +31,7 @@
  */
 
 #include "xmake/xmake.h"
-#if defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_IOS)
-#    include <mach-o/dyld.h>
-#    include <signal.h>
-#    include <unistd.h>
-#elif defined(XU_CONFIG_OS_LINUX) || defined(XU_CONFIG_OS_BSD) || defined(XU_CONFIG_OS_ANDROID) ||                     \
+#if defined(XU_CONFIG_OS_LINUX) || defined(XU_CONFIG_OS_BSD) || defined(XU_CONFIG_OS_ANDROID) ||                     \
     defined(XU_CONFIG_OS_HAIKU)
 #    include <signal.h>
 #    include <unistd.h>
@@ -532,20 +528,7 @@ static xu_size_t xm_engine_get_program_file(xm_engine_t* engine, xu_char_t** arg
             break;
         }
 
-#if defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_IOS)
-        /*
-         * _NSGetExecutablePath() copies the path of the main executable into the buffer. The bufsize parameter
-         * should initially be the size of the buffer.  The function returns 0 if the path was successfully copied,
-         * and *bufsize is left unchanged. It returns -1 if the buffer is not large enough, and *bufsize is set
-         * to the size required.
-         *
-         * Note that _NSGetExecutablePath will return "a path" to the executable not a "real path" to the executable.
-         * That is the path may be a symbolic link and not the real file. With deep directories the total bufsize
-         * needed could be more than MAXPATHLEN.
-         */
-        xu_uint32_t bufsize = (xu_uint32_t)maxn;
-        if (!_NSGetExecutablePath(path, &bufsize)) ok = xu_true;
-#elif defined(XM_PROC_SELF_FILE)
+#if defined(XM_PROC_SELF_FILE)
         // get the executable file path as program directory
         ssize_t size = readlink(XM_PROC_SELF_FILE, path, (size_t)maxn);
         if (size > 0 && size < maxn)
@@ -663,7 +646,6 @@ static xu_bool_t xm_engine_get_program_directory(xm_engine_t* engine, xu_char_t*
         if (programfile)
         {
             // get real program file path from the symbol link
-#if !defined(XU_CONFIG_OS_IOS)
             xu_char_t programpath[XU_PATH_MAXN];
             xu_long_t size = readlink(programfile, programpath, sizeof(programpath));
             if (size >= 0 && size < sizeof(programpath))
@@ -682,9 +664,6 @@ static xu_bool_t xm_engine_get_program_directory(xm_engine_t* engine, xu_char_t*
             }
             else
                 xu_strlcpy(programpath, programfile, sizeof(programpath));
-#else
-            xu_char_t const* programpath = programfile;
-#endif
 
             // get the root directory
             xu_char_t        data[XU_PATH_MAXN];
@@ -800,21 +779,15 @@ static xu_void_t xm_engine_init_host(xm_engine_t* engine)
     struct utsname buffer;
     if (uname(&buffer) == 0)
     {
-        if (xu_strstr(buffer.sysname, "Darwin"))
-            syshost = "macosx";
-        else if (xu_strstr(buffer.sysname, "Linux"))
+        if (xu_strstr(buffer.sysname, "Linux"))
             syshost = "linux";
         else if (xu_strstr(buffer.sysname, "Windows"))
             syshost = "windows";
     }
-#elif defined(XU_CONFIG_OS_MACOSX)
-    syshost = "macosx";
 #elif defined(XU_CONFIG_OS_LINUX)
     syshost = "linux";
 #elif defined(XU_CONFIG_OS_BSD)
     syshost = "bsd";
-#elif defined(XU_CONFIG_OS_IOS)
-    syshost = "ios";
 #elif defined(XU_CONFIG_OS_ANDROID)
     syshost = "android";
 #elif defined(XU_CONFIG_OS_HAIKU)

@@ -30,8 +30,7 @@
  */
 #include "../io/prefix.h"
 #include "xmake/process/prefix.h"
-#if defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_LINUX) || defined(XU_CONFIG_OS_BSD) ||                        \
-    defined(XU_CONFIG_OS_HAIKU)
+#if defined(XU_CONFIG_OS_LINUX) || defined(XU_CONFIG_OS_BSD) || defined(XU_CONFIG_OS_HAIKU)
 #    include <signal.h>
 #endif
 

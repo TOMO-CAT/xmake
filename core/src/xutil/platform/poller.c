@@ -18,7 +18,7 @@
 #if defined(XU_CONFIG_POSIX_HAVE_EPOLL_CREATE) && defined(XU_CONFIG_POSIX_HAVE_EPOLL_WAIT)
 #    include "xutil/platform/linux/poller_epoll.c"
 #    define XU_POLLER_ENABLE_EPOLL
-#elif defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_BSD)
+#elif defined(XU_CONFIG_OS_BSD)
 #    include "xutil/platform/bsd/poller_kqueue.c"
 #    define XU_POLLER_ENABLE_KQUEUE
 #elif defined(XU_CONFIG_POSIX_HAVE_POLL) &&                                                                            \
@@ -38,7 +38,7 @@
 #endif
 
 #ifndef XU_CONFIG_MICRO_ENABLE
-#    if defined(XU_CONFIG_LINUX_HAVE_INOTIFY_INIT) || defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_BSD)
+#    if defined(XU_CONFIG_LINUX_HAVE_INOTIFY_INIT) || defined(XU_CONFIG_OS_BSD)
 #        include "xutil/algorithm/for_if.h"
 #        include "xutil/container/vector.h"
 #        include "xutil/platform/atomic.h"

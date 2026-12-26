@@ -8,9 +8,7 @@
  * implementation
  */
 
-#if defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_IOS)
-#    include "xutil/platform/mach/semaphore.c"
-#elif defined(XU_CONFIG_POSIX_HAVE_SEM_INIT)
+#if defined(XU_CONFIG_POSIX_HAVE_SEM_INIT)
 #    include "xutil/platform/posix/semaphore.c"
 #elif defined(XU_CONFIG_SYSTEMV_HAVE_SEMGET) && defined(XU_CONFIG_SYSTEMV_HAVE_SEMTIMEDOP)
 #    include "xutil/platform/systemv/semaphore.c"

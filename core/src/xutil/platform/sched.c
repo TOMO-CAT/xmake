@@ -12,9 +12,7 @@
 /* *******************************************************
  * implementation
  */
-#if defined(XU_CONFIG_OS_MACOSX)
-#    include "xutil/platform/mach/sched_affinity.c"
-#elif defined(XU_CONFIG_POSIX_HAVE_SCHED_SETAFFINITY)
+#if defined(XU_CONFIG_POSIX_HAVE_SCHED_SETAFFINITY)
 #    include "xutil/platform/posix/sched_affinity.c"
 #else
 xu_bool_t xu_sched_setaffinity(xu_size_t pid, xu_cpuset_ref_t cpuset)

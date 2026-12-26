@@ -219,7 +219,7 @@ xu_bool_t xu_directory_current_set(xu_char_t const* path)
     // change to the directory
     return !chdir(path);
 }
-#if !defined(XU_CONFIG_OS_IOS) && !defined(XU_CONFIG_OS_ANDROID)
+#if !defined(XU_CONFIG_OS_ANDROID)
 xu_size_t xu_directory_home(xu_char_t* path, xu_size_t maxn)
 {
     // check

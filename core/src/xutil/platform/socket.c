@@ -123,8 +123,7 @@ xu_long_t xu_socket_usendv(xu_socket_ref_t sock, xu_ipaddr_ref_t addr, xu_iovec_
 }
 #endif
 
-#if defined(XU_CONFIG_POSIX_HAVE_POLL) &&                                                                              \
-    !defined(XU_CONFIG_OS_MACOSX) /* poll(fifo) exists bug on macosx, @see demo/platform/named_pipe.c */
+#if defined(XU_CONFIG_POSIX_HAVE_POLL)
 #    include "xutil/platform/posix/socket_poll.c"
 #elif defined(XU_CONFIG_POSIX_HAVE_SELECT)
 #    include "xutil/platform/posix/socket_select.c"

@@ -27,11 +27,6 @@
 #    include <sys/types.h>
 #endif
 
-#ifdef XU_CONFIG_OS_MACOSX
-#    include <libproc.h>
-#    include <sys/proc_info.h>
-#endif
-
 /* *******************************************************
  * macros
  */
@@ -117,42 +112,7 @@ static xu_int_t xu_process_file_modes(xu_size_t mode)
     // ok?
     return modes;
 }
-#if defined(XU_CONFIG_OS_MACOSX)
-static xu_bool_t xu_process_kill_allchilds(pid_t parent_pid)
-{
-    xu_assert_and_check_return_val(parent_pid > 0, xu_false);
-
-    xu_int_t procs_count = proc_listpids(PROC_PPID_ONLY, parent_pid, xu_null, 0);
-    xu_assert_and_check_return_val(procs_count >= 0, xu_false);
-
-    if (procs_count > 0)
-    {
-        pid_t* pids = xu_nalloc0_type(procs_count, pid_t);
-        xu_assert_and_check_return_val(pids, xu_false);
-
-        proc_listpids(PROC_PPID_ONLY, parent_pid, pids, procs_count * sizeof(pid_t));
-        for (xu_int_t i = 0; i < procs_count; ++i)
-        {
-            xu_check_continue(pids[i]);
-
-#    ifdef __xu_debug__
-            xu_char_t path[PROC_PIDPATHINFO_MAXSIZE] = {0};
-            proc_pidpath(pids[i], path, sizeof(path));
-            if (xu_strlen(path) > 0)
-            {
-                xu_trace_d("kill pid: %d, path: %s", pids[i], path);
-            }
-#    endif
-
-            // kill subprocess
-            kill(pids[i], SIGKILL);
-        }
-
-        xu_free(pids);
-    }
-    return xu_true;
-}
-#elif defined(XU_CONFIG_OS_LINUX)
+#if defined(XU_CONFIG_OS_LINUX)
 static xu_bool_t xu_process_kill_allchilds(pid_t parent_pid)
 {
     DIR* procdir = opendir("/proc");

@@ -601,17 +601,6 @@ xu_hong_t xu_socket_sendf(xu_socket_ref_t sock, xu_file_ref_t file, xu_hize_t of
     // error
     return -1;
 
-#elif defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_IOS)
-
-    // send it
-    off_t real = (off_t)size;
-    if (!sendfile(xu_sock2fd(file), xu_sock2fd(sock), (off_t)offset, &real, xu_null, 0)) return (xu_hong_t)real;
-
-    // continue?
-    if (errno == EINTR || errno == EAGAIN) return (xu_hong_t)real;
-
-    // error
-    return -1;
 #else
 
     // read data

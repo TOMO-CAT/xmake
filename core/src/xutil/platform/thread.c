@@ -162,9 +162,7 @@ xu_size_t xu_thread_self()
 }
 #endif
 
-#if defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_IOS)
-#    include "xutil/platform/mach/thread_affinity.c"
-#elif defined(XU_CONFIG_POSIX_HAVE_PTHREAD_SETAFFINITY_NP)
+#if defined(XU_CONFIG_POSIX_HAVE_PTHREAD_SETAFFINITY_NP)
 #    include "xutil/platform/posix/thread_affinity.c"
 #else
 xu_bool_t xu_thread_setaffinity(xu_thread_ref_t thread, xu_cpuset_ref_t cpuset)

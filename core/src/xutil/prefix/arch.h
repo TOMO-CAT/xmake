@@ -259,12 +259,6 @@
 #    define XU_ARCH_STRING_5 "_elf"
 #endif
 
-// mach
-#if defined(__MACH__)
-#    define XU_ARCH_MACH
-#    define XU_ARCH_STRING_5 "_mach"
-#endif
-
 #ifndef XU_ARCH_STRING_1
 #    define XU_ARCH_STRING_1 ""
 #endif

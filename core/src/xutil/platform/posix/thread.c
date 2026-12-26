@@ -14,7 +14,7 @@
 // the thread type
 typedef struct __xu_thread_t
 {
-    // the pthread, @note We must put it at the beginning, because posix/mach/thread_affinity will use it.
+    // the pthread, @note We must put it at the beginning, because posix/thread_affinity will use it.
     pthread_t pthread;
 
     // is joined?

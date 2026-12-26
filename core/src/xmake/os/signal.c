@@ -29,10 +29,7 @@
  * includes
  */
 #include "xmake/os/prefix.h"
-#if defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_IOS)
-#    include <signal.h>
-#    include <unistd.h>
-#elif defined(XU_CONFIG_OS_LINUX) || defined(XU_CONFIG_OS_BSD) || defined(XU_CONFIG_OS_ANDROID) ||                     \
+#if defined(XU_CONFIG_OS_LINUX) || defined(XU_CONFIG_OS_BSD) || defined(XU_CONFIG_OS_ANDROID) ||                     \
     defined(XU_CONFIG_OS_HAIKU)
 #    include <signal.h>
 #    include <unistd.h>

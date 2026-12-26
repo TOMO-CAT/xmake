@@ -29,13 +29,7 @@
  * includes
  */
 #include "xmake/os/prefix.h"
-#if defined(XU_CONFIG_OS_MACOSX)
-#    include <mach-o/dyld.h>
-#    include <mach-o/nlist.h>
-#    include <mach/mach.h>
-#    include <mach/machine.h>
-#    include <mach/vm_statistics.h>
-#elif defined(XU_CONFIG_OS_LINUX)
+#if defined(XU_CONFIG_OS_LINUX)
 #    include <stdio.h>
 #    include <sys/sysinfo.h>
 #elif defined(XU_CONFIG_OS_BSD)
@@ -57,29 +51,7 @@ static xu_int64_t xm_os_meminfo_get_value(xu_char_t const* buffer, xu_char_t con
 // get the used memory size (MB)
 static xu_bool_t xm_os_meminfo_stats(xu_int_t* ptotalsize, xu_int_t* pavailsize)
 {
-#if defined(XU_CONFIG_OS_MACOSX)
-    vm_statistics64_data_t vmstat;
-    mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
-    if (host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info_t)&vmstat, &count) == KERN_SUCCESS)
-    {
-        xu_int_t   pagesize  = (xu_int_t)xu_page_size();
-        xu_int64_t totalsize = (xu_int64_t)(vmstat.inactive_count + vmstat.free_count + vmstat.active_count +
-                                            vmstat.wire_count + vmstat.compressor_page_count) *
-                               pagesize;
-        /*
-         * NB: speculative pages are already accounted for in "free_count",
-         * so "speculative_count" is the number of "free" pages that are
-         * used to hold data that was read speculatively from disk but
-         * haven't actually been used by anyone so far.
-         *
-         */
-        xu_int64_t availsize =
-            (xu_int64_t)(vmstat.inactive_count + vmstat.free_count - vmstat.speculative_count) * pagesize;
-        *ptotalsize = (xu_int_t)(totalsize / (1024 * 1024));
-        *pavailsize = (xu_int_t)(availsize / (1024 * 1024));
-        return xu_true;
-    }
-#elif defined(XU_CONFIG_OS_LINUX)
+#if defined(XU_CONFIG_OS_LINUX)
     /* we get meminfo from /proc/meminfo
      *
      * @see https://github.com/rfjakob/earlyoom/blob/cba1d599e4a7484c45ac017aa7702ff879f15846/meminfo.c#L52
