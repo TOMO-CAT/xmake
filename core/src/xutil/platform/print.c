@@ -2,8 +2,6 @@
 
 #if defined(XU_CONFIG_OS_ANDROID)
 #    include "xutil/platform/android/print.c"
-#elif defined(XU_CONFIG_OS_IOS)
-#    include "xutil/platform/mach/ios/print.c"
 #elif defined(XU_CONFIG_LIBC_HAVE_FPUTS)
 #    include "xutil/platform/libc/print.c"
 #else

@@ -35,15 +35,9 @@ typedef enum __xu_socket_type_e
     ,
     XU_SOCKET_TYPE_UDP = XU_SOCKET_TYPE_SOCK_DGRAM | XU_SOCKET_TYPE_IPPROTO_UDP
 
-#if defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_IOS)
-    // socket for icmp, only need user permission on macOS/iOS
-    ,
-    XU_SOCKET_TYPE_ICMP = XU_SOCKET_TYPE_SOCK_DGRAM | XU_SOCKET_TYPE_IPPROTO_ICMP
-#else
     // socket for icmp, need root permission on linux
     ,
     XU_SOCKET_TYPE_ICMP = XU_SOCKET_TYPE_SOCK_RAW | XU_SOCKET_TYPE_IPPROTO_ICMP
-#endif
 
 } xu_socket_type_e;
 

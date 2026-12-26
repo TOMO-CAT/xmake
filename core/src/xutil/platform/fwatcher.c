@@ -11,8 +11,6 @@
  */
 #if defined(XU_CONFIG_LINUX_HAVE_INOTIFY_INIT)
 #   include "xutil/platform/linux/fwatcher_inotify.c"
-#elif defined(XU_CONFIG_OS_MACOSX)
-#   include "xutil/platform/mach/fwatcher_fsevent.c"
 #elif defined(XU_CONFIG_OS_BSD)
 #   include "xutil/platform/bsd/fwatcher_kqueue.c"
 #else

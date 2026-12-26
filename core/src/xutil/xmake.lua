@@ -109,11 +109,6 @@ target("xutil", function()
         add_includedirs("$(buildir)/$(plat)/$(arch)/$(mode)", {public = true})
     end
 
-    -- add frameworks
-    if is_plat("macosx") then
-        add_frameworks("CoreFoundation", "CoreServices", {public = true})
-    end
-
     -- option@force-utf8: Force regard all xu_char* as utf-8.
     set_configvar("XU_CONFIG_FORCE_UTF8", 1)
     -- option@info: Enable or disable to get some info, .e.g version ..

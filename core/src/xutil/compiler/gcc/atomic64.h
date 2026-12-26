@@ -45,10 +45,7 @@
 #    define xu_atomic64_fetch_and_or(a, v) __sync_fetch_and_or_8(a, v)
 #    define xu_atomic64_fetch_and_and(a, v) __sync_fetch_and_and_8(a, v)
 
-// ios armv6: no defined reference?
-#    if !(defined(XU_CONFIG_OS_IOS) && XU_ARCH_ARM_VERSION < 7)
-#        define xu_atomic64_fetch_and_xor(a, v) __sync_fetch_and_xor_8(a, v)
-#    endif
+#    define xu_atomic64_fetch_and_xor(a, v) __sync_fetch_and_xor_8(a, v)
 #endif
 
 /* *******************************************************

@@ -3,7 +3,7 @@
 #include "xutil/macros/malloc.h"
 #include "xutil/platform/impl/poller.h"
 
-#if defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_BSD)
+#if defined(XU_CONFIG_OS_BSD)
 #    include <errno.h>
 #    include <stdint.h>
 #    include <sys/event.h>
@@ -436,4 +436,4 @@ xu_poller_t* xu_poller_kqueue_init()
     return (xu_poller_t*)poller;
 }
 
-#endif // defined(XU_CONFIG_OS_MACOSX) || defined(XU_CONFIG_OS_BSD)
+#endif // defined(XU_CONFIG_OS_BSD)

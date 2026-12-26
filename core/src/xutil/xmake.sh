@@ -85,11 +85,6 @@ target "xutil"
     # add include directories
     add_includedirs ".." "{public}"
 
-    # add frameworks
-    if is_plat "macosx"; then
-        add_frameworks "CoreFoundation" "CoreServices" "{public}"
-    fi
-
     add_files "*.c"
     add_files "algorithm/**.c"
     add_files "container/**.c"
