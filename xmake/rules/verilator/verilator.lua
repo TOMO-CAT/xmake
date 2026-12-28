@@ -197,10 +197,10 @@ endmodule]])
     end
 
     -- add syslinks
-    if target:is_plat("linux", "macosx") and switches.THREADS == "1" then
+    if target:is_plat("linux") and switches.THREADS == "1" then
         target:add("syslinks", "pthread")
     end
-    if target:is_plat("linux", "macosx") and switches.TRACE_FST == "1" then
+    if target:is_plat("linux") and switches.TRACE_FST == "1" then
         target:add("syslinks", "z")
     end
 

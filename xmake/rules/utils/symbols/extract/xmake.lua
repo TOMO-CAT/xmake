@@ -22,9 +22,6 @@
 rule("utils.symbols.extract")
     before_link(function(target)
 
-        -- imports
-        import("core.platform.platform")
-
         -- need generate symbols?
         local strip = target:get("strip")
         if target:get("symbols") == "debug" and (strip == "all" or strip == "debug")
@@ -43,9 +40,7 @@ rule("utils.symbols.extract")
 
         -- imports
         import("core.base.option")
-        import("core.theme.theme")
         import("core.project.depend")
-        import("core.platform.platform")
         import("utils.progress")
 
         -- get strip
@@ -54,16 +49,7 @@ rule("utils.symbols.extract")
             return
         end
 
-        -- get dsymutil and objcopy
-        local dsymutil, objcopy
-        if target:is_plat("macosx") then
-            dsymutil = target:tool("dsymutil")
-            if not dsymutil then
-                return
-            end
-        else
-            objcopy = target:tool("objcopy")
-        end
+        local objcopy = target:tool("objcopy")
 
         -- @note we use dependfile(targetfile) as sourcefile/mtime instead of targetfile to ensure it's mtime less than mtime(symbolfile), because targetfile will be changed after stripping
         local targetfile = target:targetfile()
@@ -80,50 +66,19 @@ rule("utils.symbols.extract")
             end
 
             -- generate symbols file
-            if dsymutil then
-                local dsymutil_argv = {}
-                local arch = target:arch()
-                if arch then
-                    table.insert(dsymutil_argv, "-arch")
-                    table.insert(dsymutil_argv, arch)
-                end
-                table.insert(dsymutil_argv, targetfile)
-                table.insert(dsymutil_argv, "-o")
-                table.insert(dsymutil_argv, symbolfile)
-                os.vrunv(dsymutil, dsymutil_argv, {dryrun = dryrun})
-            else
-                -- @see https://github.com/xmake-io/xmake/issues/4684
-                if objcopy then
-                    os.vrunv(objcopy, {"--only-keep-debug", targetfile, symbolfile}, {dryrun = dryrun})
-                elseif not dryrun then
-                    os.vcp(targetfile, symbolfile)
-                end
+            -- @see https://github.com/xmake-io/xmake/issues/4684
+            if objcopy then
+                os.vrunv(objcopy, {"--only-keep-debug", targetfile, symbolfile}, {dryrun = dryrun})
+            elseif not dryrun then
+                os.vcp(targetfile, symbolfile)
             end
 
             -- strip it
-            local strip_argv = {}
-            if target:is_plat("macosx") then
-                -- do not support `-s`, we can only strip debug symbols
-                local arch = target:arch()
-                if arch then
-                    table.insert(strip_argv, "-arch")
-                    table.insert(strip_argv, arch)
-                end
-                table.insert(strip_argv, "-S")
-            else
-                -- -s/--strip-all for gnu strip
-                local strip = target:data("strip.origin")
-                if strip == "debug" then
-                    table.insert(strip_argv, "-S")
-                else
-                    table.insert(strip_argv, "-s")
-                end
-            end
-            table.insert(strip_argv, targetfile)
-            os.vrunv(strip, strip_argv, {dryrun = dryrun})
+            local strip_flag = target:data("strip.origin") == "debug" and "-S" or "-s"
+            os.vrunv(strip, {strip_flag, targetfile}, {dryrun = dryrun})
 
             -- attach symbolfile to targetfile
-            if not target:is_plat("macosx") and objcopy then
+            if objcopy then
                 -- @see https://github.com/xmake-io/xmake/issues/4684
                 os.vrunv(objcopy, {"--add-gnu-debuglink=" .. symbolfile, targetfile}, {dryrun = dryrun})
             end

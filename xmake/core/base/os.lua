@@ -783,8 +783,8 @@ end
 
 -- execute command with arguments list
 --
--- @param program     "clang", "xcrun -sdk macosx clang", "~/dir/test\ xxx/clang"
---        filename    "clang", "xcrun"", "~/dir/test\ xxx/clang"
+-- @param program     "clang", "ccache clang", "~/dir/test\ xxx/clang"
+--        filename    "clang", "ccache", "~/dir/test\ xxx/clang"
 -- @param argv        the arguments
 -- @param opt         the options, e.g. {stdin = filepath/file/pipe, stdout = filepath/file/pipe, stderr = filepath/file/pipe,
 --                                       envs = {PATH = "xxx;xx", CFLAGS = "xx"}}
@@ -796,7 +796,7 @@ function os.execv(program, argv, opt)
     local filename = tostring(program)
     if not os.isexec(program) then
 
-        -- parse the filename and arguments, e.g. "xcrun -sdk macosx clang"
+        -- parse the filename and arguments, e.g. "ccache clang"
         local splitinfo = program:split("%s")
         filename = splitinfo[1]
         if #splitinfo > 1 then
@@ -1394,29 +1394,18 @@ end
 
 -- read string data from pasteboard
 function os.pbpaste()
-    if os.host() == "macosx" then
-        local ok, result = os.iorun("pbpaste")
-        if ok then
-            return result
-        end
-    elseif os.host() == "linux" then
+    if os.host() == "linux" then
         local ok, result = os.iorun("xsel --clipboard --output")
         if ok then
             return result
         end
-    else
-        -- TODO
     end
 end
 
 -- copy string data to pasteboard
 function os.pbcopy(data)
-    if os.host() == "macosx" then
-        os.run("bash -c \"echo '" .. data .. "' | pbcopy\"")
-    elseif os.host() == "linux" then
+    if os.host() == "linux" then
         os.run("bash -c \"echo '" .. data .. "' | xsel --clipboard --input\"")
-    else
-        -- TODO
     end
 end
 

@@ -38,15 +38,6 @@ import("lib.detect.find_programver")
 function main(opt)
     opt = opt or {}
     local program = find_program(opt.program or "clang-scan-deps", opt)
-    if not program and is_host("macosx") then
-        local llvm = try {function () return os.iorunv("brew", {"--prefix", "llvm"}) end}
-        if llvm then
-            opt.paths = opt.paths or {}
-            opt.force = true
-            table.insert(opt.paths, path.join(llvm:trim(), "bin"))
-            program = find_program(opt.program or "clang-scan-deps", opt)
-        end
-    end
     local version = nil
     if program and opt and opt.version then
         version = find_programver(program, opt)

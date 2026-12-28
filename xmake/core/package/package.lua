@@ -1110,9 +1110,6 @@ function _instance:_rawenvs()
         -- add LD_LIBRARY_PATH to load *.so directory
         if self:is_plat(os.host()) and self:is_arch(os.arch()) then
             envs.LD_LIBRARY_PATH = {"lib"}
-            if os.host() == "macosx" then
-                envs.DYLD_LIBRARY_PATH = {"lib"}
-            end
         end
         self._RAWENVS = envs
     end

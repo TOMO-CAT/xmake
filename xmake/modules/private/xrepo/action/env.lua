@@ -175,7 +175,7 @@ function _package_addenvs(envs, instance)
         return
     end
 
-    -- add run envs, e.g. PATH, LD_LIBRARY_PATH, DYLD_LIBRARY_PATH
+    -- add run envs, e.g. PATH, LD_LIBRARY_PATH
     local installdir = instance:installdir()
     for name, values in pairs(instance:envs()) do
         _addenvs(envs, name, table.unpack(table.wrap(values)))
@@ -220,11 +220,7 @@ function _target_addenvs(envs)
         if target:is_binary() then
             _addenvs(envs, "PATH", target:targetdir())
         elseif target:is_shared() then
-            if is_host("macosx") then
-                _addenvs(envs, "DYLD_LIBRARY_PATH", target:targetdir())
-            else
-                _addenvs(envs, "LD_LIBRARY_PATH", target:targetdir())
-            end
+            _addenvs(envs, "LD_LIBRARY_PATH", target:targetdir())
         end
         -- add run environments
         local addrunenvs = runenvs.make(target)
@@ -380,8 +376,6 @@ function _run_shell(envs)
         local ps1 = os.getenv("PS1")
         if ps1 then
             prompt = prompt .. ps1
-        elseif is_host("macosx") then
-            prompt = prompt .. " \\W > "
         else
             prompt = prompt .. " > "
         end

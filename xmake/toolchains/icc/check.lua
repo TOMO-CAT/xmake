@@ -32,8 +32,7 @@ function _check_intel_on_linux(toolchain)
     end
     iccenv = find_iccenv()
     if iccenv then
-        local ldname = is_host("macosx") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
-        local tool = find_tool("icc", {force = true, envs = {[ldname] = iccenv.libdir}, paths = iccenv.bindir})
+        local tool = find_tool("icc", {force = true, envs = {LD_LIBRARY_PATH = iccenv.libdir}, paths = iccenv.bindir})
         if tool then
             cprint("checking for Intel C/C++ Compiler (%s) ... ${color.success}${text.success}", toolchain:arch())
             toolchain:config_set("iccenv", iccenv)

@@ -443,10 +443,6 @@ function _get_configs_for_cross(package, configs, opt)
     envs.CMAKE_FIND_ROOT_PATH_MODE_LIBRARY = "BOTH"
     envs.CMAKE_FIND_ROOT_PATH_MODE_INCLUDE = "BOTH"
     envs.CMAKE_FIND_ROOT_PATH_MODE_PROGRAM = "NEVER"
-    -- avoid add -isysroot on macOS
-    envs.CMAKE_OSX_SYSROOT = ""
-    -- avoid cmake to add the flags -search_paths_first and -headerpad_max_install_names on macOS
-    envs.HAVE_FLAG_SEARCH_PATHS_FIRST = "0"
     -- avoids finding host include/library path
     envs.CMAKE_FIND_USE_CMAKE_SYSTEM_PATH = "0"
     envs.CMAKE_FIND_USE_INSTALL_PREFIX = "0"

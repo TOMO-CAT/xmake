@@ -46,9 +46,7 @@ function _load_intel_on_linux(toolchain)
     -- get ifort environments
     local ifortenv = toolchain:config("ifortenv")
     if ifortenv then
-        local ldname = is_host("macosx") and "DYLD_LIBRARY_PATH" or
-                           "LD_LIBRARY_PATH"
-        toolchain:add("runenvs", ldname, ifortenv.libdir)
+        toolchain:add("runenvs", "LD_LIBRARY_PATH", ifortenv.libdir)
     end
 end
 

@@ -31,13 +31,7 @@ toolchain("nasm")
     -- on load
     on_load(function (toolchain)
         local asflags = "" -- maybe 16bits if no flags
-        if toolchain:is_plat("macosx") then
-            if toolchain:is_arch("x86_64") then
-                asflags = "-f macho64"
-            elseif toolchain:is_arch("i386") then
-                asflags = "-f macho32"
-            end
-        elseif toolchain:is_plat("linux", "android", "bsd") then
+        if toolchain:is_plat("linux", "android", "bsd") then
             if toolchain:is_arch("x86_64") then
                 asflags = "-f elf64"
             elseif toolchain:is_arch("i386") then

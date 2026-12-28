@@ -46,10 +46,6 @@ hdk           Harmony SDK
 * Linux (i386, x86_64, arm, arm64, riscv, mips, 390x, sh4 ...)
 * *BSD (i386, x86_64)
 * Android (x86, x86_64, armeabi, armeabi-v7a, arm64-v8a)
-* iOS (armv7, armv7s, arm64, i386, x86_64)
-* WatchOS (armv7k, i386)
-* AppleTVOS (armv7, arm64, i386, x86_64)
-* AppleXROS (arm64, x86_64)
 * Wasm (wasm32, wasm64)
 * Haiku (i386, x86_64)
 * Harmony (x86_64, armeabi-v7a, arm64-v8a)
@@ -65,8 +61,6 @@ hdk           Harmony SDK
 * WDK Windows 驱动程序
 * WinSDK 应用程序
 * MFC 应用程序
-* iOS/MacOS 应用程序（支持.metal）
-* Framework和Bundle程序（iOS/MacOS）
 * SWIG/Pybind11 模块 (Lua, python, ...)
 * Luarocks 模块
 * Protobuf 程序

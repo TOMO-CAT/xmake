@@ -40,7 +40,7 @@ function main()
         if not vcpkgdir then
             vcpkgdir = os.getenv("VCPKG_ROOT") or os.getenv("VCPKG_INSTALLATION_ROOT")
         end
-        if not vcpkgdir and is_host("macosx", "linux") then
+        if not vcpkgdir and is_host("linux") then
             local brew = find_tool("brew")
             if brew then
                 dir = try

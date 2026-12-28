@@ -29,14 +29,6 @@ package("sfml", function()
         set_urls("https://www.sfml-dev.org/files/SFML-$(version)-sources.zip")
         add_urls("https://github.com/SFML/SFML/releases/download/$(version)/SFML-$(version)-sources.zip")
         add_versions("2.5.1", "bf1e0643acb92369b24572b703473af60bac82caf5af61e77c063b779471bb7f")
-    elseif is_plat("macosx") then
-        if is_arch("x64", "x86_64") then
-            set_urls("https://www.sfml-dev.org/files/SFML-$(version)-macOS-clang.tar.gz")
-            add_versions("2.5.1", "6af0f14fbd41dc038a00d7709f26fb66bb7ccdfe6187657ef0ef8cba578dcf14")
-
-            add_configs("debug", {builtin = true, description = "Enable debug symbols.", default = false, type = "boolean", readonly = true})
-            add_configs("shared", {description = "Build shared library.", default = true, type = "boolean", readonly = true})
-        end
     end
 
     if is_plat("linux") then
@@ -47,10 +39,6 @@ package("sfml", function()
     add_configs("window",     {description = "Use the window module", default = true, type = "boolean"})
     add_configs("audio",      {description = "Use the audio module", default = true, type = "boolean"})
     add_configs("network",    {description = "Use the network module", default = true, type = "boolean"})
-
-    if is_plat("macosx") then
-        add_extsources("brew::sfml/sfml-all")
-    end
 
     on_component("graphics", function (package, component)
         local e = package:config("shared") and "" or "-s"
@@ -105,23 +93,19 @@ package("sfml", function()
     on_component("main", function (package, component)
     end)
 
-    on_load("linux", "macosx", function (package)
-        if package:is_plat("linux") then
-            package:add("deps", "cmake")
-        end
+    on_load("linux", function (package)
+        package:add("deps", "cmake")
 
         if not package:config("shared") then
             package:add("defines", "SFML_STATIC")
         end
 
-        if package:is_plat("linux") then
-            if package:config("window") or package:config("graphics") then
-                package:add("deps", "libx11", "libxext", "libxrandr", "libxrender", "freetype", "eudev")
-                package:add("deps", "opengl", "glx", {optional = true})
-            end
-            if package:config("audio") then
-                package:add("deps", "libogg", "libflac", "libvorbis", "openal-soft")
-            end
+        if package:config("window") or package:config("graphics") then
+            package:add("deps", "libx11", "libxext", "libxrandr", "libxrender", "freetype", "eudev")
+            package:add("deps", "opengl", "glx", {optional = true})
+        end
+        if package:config("audio") then
+            package:add("deps", "libogg", "libflac", "libvorbis", "openal-soft")
         end
         package:add("components", "system")
         for _, component in ipairs({"graphics", "window", "audio", "network"}) do
@@ -150,11 +134,6 @@ package("sfml", function()
         table.insert(configs, "-DSFML_BUILD_WINDOW=" .. (package:config("window") and "ON" or "OFF"))
         table.insert(configs, "-DSFML_BUILD_NETWORK=" .. (package:config("network") and "ON" or "OFF"))
         import("package.tools.cmake").install(package, configs, {packagedeps = packagedeps})
-    end)
-
-    on_install("macosx", function (package)
-        os.cp("lib", package:installdir())
-        os.cp("include", package:installdir())
     end)
 
     on_test(function (package)

@@ -46,7 +46,7 @@ function main(opt)
     if not program and is_plat("android") then
         local ndk = toolchain.load("ndk"):config("ndk")
         if ndk then
-            local prebuilt = (is_host("macosx") and "darwin" or os.host()) .. "-x86_64"
+            local prebuilt = os.host() .. "-x86_64"
             opt.paths = path.join(ndk, "shader-tools", prebuilt)
             program = find_program(opt.program or "glslc", opt)
         end

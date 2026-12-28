@@ -90,7 +90,7 @@ end
 
 -- make the strip flag
 function nf_strip(self, level)
-    if self:is_plat("linux", "macosx", "bsd") then
+    if self:is_plat("linux", "bsd") then
         if level == "debug" or level == "all" then
             return "--passL:-s"
         end

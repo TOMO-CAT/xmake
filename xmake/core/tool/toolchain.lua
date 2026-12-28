@@ -390,7 +390,6 @@ function _instance:_description(toolkind)
             strip      = "the symbols stripper",
             ranlib     = "the archive index generator",
             objcopy    = "the GNU objcopy utility",
-            dsymutil   = "the symbols generator",
             mm         = "the objc compiler",
             mxx        = "the objc++ compiler",
             as         = "the assember",

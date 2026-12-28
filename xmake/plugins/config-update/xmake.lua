@@ -216,7 +216,7 @@ set_menu {
     {},
     { nil, "target", "v", nil, "Configure for the given target."
     , values = _target_values },
-    { category = "Project Configuration" }, { nil, "require", "kv", nil, "Require all dependent packages?", values = { "yes", "no" } },
+    { category = "Project Configuration" },
     _project_menu_options,
 }
 }

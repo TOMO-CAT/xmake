@@ -41,10 +41,6 @@ function nf_strip(self, level)
         debug = "-S"
     ,   all   = "-s"
     }
-    if self:is_plat("macosx") then
-        maps.all   = "-Wl,-x"
-        maps.debug = "-Wl,-S"
-    end
     return maps[level]
 end
 

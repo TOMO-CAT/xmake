@@ -44,13 +44,7 @@ end
 
 -- is cross compilation?
 function _is_cross_compilation(package)
-    if not package:is_plat(os.subhost()) then
-        return true
-    end
-    if package:is_plat("macosx") and not package:is_arch(os.subarch()) then
-        return true
-    end
-    return false
+    return not package:is_plat(os.subhost())
 end
 
 -- get memcache
@@ -81,14 +75,7 @@ function _get_configs(package, configs)
 
     -- add host for cross-complation
     if not configs.host and _is_cross_compilation(package) then
-        if package:is_plat("macosx") then
-            local triples =
-            {
-                arm64  = "aarch64-apple-darwin",
-                x86_64 = "x86_64-apple-darwin"
-            }
-            table.insert(configs, "--host=" .. (triples[package:arch()] or triples.arm64))
-        elseif package:is_plat("android") then
+        if package:is_plat("android") then
             -- @see https://developer.android.com/ndk/guides/other_build_systems#autoconf
             local triples =
             {
@@ -289,10 +276,6 @@ function buildenvs(package, opt)
 
     -- cross-compilation? pass the full build environments
     if cross then
-        if package:is_plat("macosx") then
-            -- force to apply shflags on macosx https://gmplib.org/manual/Known-Build-Problems
-            envs.CC = envs.CC .. " -arch " .. package:arch()
-        end
         if package:is_plat("cross") or package:has_tool("ar", "ar", "emar") then
             -- only for cross-toolchain
             envs.CXX = package:build_getenv("cxx")

@@ -45,7 +45,7 @@ task("macro")
                                                 ,   "e.g."
                                                 ,   "Record macro with name: test"
                                                 ,   "    xmake macro --begin"
-                                                ,   "    xmake config --plat=macosx"
+                                                ,   "    xmake config --plat=linux"
                                                 ,   "    xmake clean"
                                                 ,   "    xmake -r"
                                                 ,   "    xmake package"

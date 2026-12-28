@@ -55,12 +55,6 @@ function _find_ndkdir(sdkdir)
                 sdkdir = ndkbundle
             end
         end
-        if not sdkdir and is_host("macosx") then
-            sdkdir = find_directory("NDK", "/Applications/AndroidNDK*.app/Contents")
-            if not sdkdir then
-                sdkdir = "~/Library/Android/sdk/ndk-bundle"
-            end
-        end
     end
 
     -- get ndk directory
@@ -139,7 +133,7 @@ function _find_ndk_sysroot(sdkdir)
 
     -- get sysroot above ndk r22
     -- @see https://github.com/android/ndk/wiki/Changelog-r22
-    local prebuilt = (is_host("macosx") and "darwin" or os.host()) .. "-x86_64"
+    local prebuilt = os.host() .. "-x86_64"
     local sysroot_r22 = path.join(sdkdir, "toolchains", "llvm", "prebuilt", prebuilt, "sysroot")
     if os.isdir(sysroot_r22) then
         return sysroot_r22
@@ -196,7 +190,7 @@ function _find_ndk(sdkdir, arch, ndk_sdkver, ndk_toolchains_ver)
 
     -- find the binary directory
     local llvm_toolchain
-    local prebuilt = (is_host("macosx") and "darwin" or os.host()) .. "-x86_64"
+    local prebuilt = os.host() .. "-x86_64"
     local bindir = find_directory("bin", path.join(sdkdir, "toolchains", "llvm", "prebuilt", prebuilt)) -- larger than ndk r16
     if bindir then
         llvm_toolchain = path.directory(bindir)

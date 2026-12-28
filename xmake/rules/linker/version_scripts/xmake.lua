@@ -35,10 +35,6 @@ rule("linker.version_scripts")
         if not scriptfile then
             return
         end
-        -- @note apple's linker does not support it
-        if target:is_plat("macosx") then
-            return
-        end
         if target:has_tool("ld", "gcc", "gxx", "clang", "clangxx") or
             target:has_tool("sh", "gcc", "gxx", "clang", "clangxx") then
             target:add(target:is_shared() and "shflags" or "ldflags", "-Wl,--version-script=" .. scriptfile, {force = true})

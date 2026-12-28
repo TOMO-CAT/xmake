@@ -35,15 +35,8 @@ rule("linker.link_scripts")
         if not scriptfile then
             return
         end
-        -- @note apple's linker does not support it
-        if target:is_plat("macosx") then
-            return
-        end
-        if target:has_tool("ld", "gcc", "gxx", "clang", "clangxx") or
-            target:has_tool("sh", "gcc", "gxx", "clang", "clangxx") then
-            target:add(target:is_shared() and "shflags" or "ldflags", "-T " .. scriptfile, {force = true})
-            target:data_add("linkdepfiles", scriptfile)
-        elseif target:has_tool("ld", "ld") or target:has_tool("sh", "ld") then
+        if target:has_tool("ld", "gcc", "gxx", "clang", "clangxx", "ld") or
+            target:has_tool("sh", "gcc", "gxx", "clang", "clangxx", "ld") then
             target:add(target:is_shared() and "shflags" or "ldflags", "-T " .. scriptfile, {force = true})
             target:data_add("linkdepfiles", scriptfile)
         end

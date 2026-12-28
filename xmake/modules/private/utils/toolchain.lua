@@ -21,7 +21,7 @@ import("core.base.semver")
 
 -- is the compatible with the host?
 function is_compatible_with_host(name)
-    if is_host("linux", "macosx", "bsd") then
+    if is_host("linux", "bsd") then
         if name:startswith("clang") or name:startswith("gcc") or name == "llvm" then
             return true
         end

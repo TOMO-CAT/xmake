@@ -27,9 +27,6 @@ rule("objc.build")
         if target:values("objc.build.arc") == false then
             target:add("mflags", "-fno-objc-arc")
         end
-        if target:is_plat("macosx") then
-            target:add("frameworks", "Foundation", "CoreFoundation")
-        end
     end)
     on_build_files("private.action.build.object", {batch = true, distcc = true})
 
@@ -41,9 +38,6 @@ rule("objc++.build")
         -- deprecated, we only need to use `add_mxxflags("-fno-objc-arc")` to override it
         if target:values("objc++.build.arc") == false then
             target:add("mxxflags", "-fno-objc-arc")
-        end
-        if target:is_plat("macosx") then
-            target:add("frameworks", "Foundation", "CoreFoundation")
         end
     end)
     on_build_files("private.action.build.object", {batch = true, distcc = true})

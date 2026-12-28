@@ -35,9 +35,6 @@ function _find_sdkdir(sdkdir, sdkver)
     if is_plat("linux") then
         table.insert(subdirs, path.join(sdkver or "*", is_arch("x86_64") and "gcc_64" or "gcc_32", "bin"))
         table.insert(subdirs, path.join(sdkver or "*", is_arch("x86_64") and "clang_64" or "clang_32", "bin"))
-    elseif is_plat("macosx") then
-        table.insert(subdirs, path.join(sdkver or "*", "macos", "bin")) -- for Qt 6.2
-        table.insert(subdirs, path.join(sdkver or "*", is_arch("x86_64") and "clang_64" or "clang_32", "bin"))
     elseif is_plat("android") then
         local subdir
         if is_arch("arm64-v8a") then
@@ -167,23 +164,7 @@ function _find_qt(sdkdir, sdkver)
     local mkspecsdir = qtenvs.QMAKE_MKSPECS or path.join(qtenvs.QT_INSTALL_ARCHDATA, "mkspecs")
     -- for 6.2
     local bindir_host = qtenvs.QT_HOST_BINS
-    if not bindir_host and libexecdir and is_plat("android") then
-        local rootdir = path.directory(path.directory(bindir))
-        if is_host("macosx") then
-            bindir_host = path.join(rootdir, "macos", "bin")
-        else
-            -- TODO
-        end
-    end
     local libexecdir_host = qtenvs.QT_HOST_LIBEXECS
-    if not libexecdir_host and libexecdir and is_plat("android") then
-        local rootdir = path.directory(path.directory(libexecdir))
-        if is_host("macosx") then
-            libexecdir_host = path.join(rootdir, "macos", "libexec")
-        else
-            -- TODO
-        end
-    end
     return {sdkdir = sdkdir, bindir = bindir, bindir_host = bindir_host, libexecdir = libexecdir, libexecdir_host = libexecdir_host, libdir = libdir, includedir = includedir, qmldir = qmldir, pluginsdir = pluginsdir, mkspecsdir = mkspecsdir, sdkver = sdkver}
 end
 

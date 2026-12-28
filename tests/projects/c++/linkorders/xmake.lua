@@ -1,6 +1,5 @@
 add_rules("mode.debug", "mode.release")
 
--- MacOS 默认装了 libpng, 可能会报错
 add_requires("libpng", {system = false})
 
 target("bar", function()
@@ -19,13 +18,10 @@ target("demo", function()
     set_kind("binary")
     add_deps("foo")
     add_files("src/main.cpp")
-    if is_plat("linux", "macosx") then
+    if is_plat("linux") then
         add_syslinks("pthread", "m", "dl")
     end
-    if is_plat("macosx") then
-        add_frameworks("Foundation", "CoreFoundation")
-    end
-    add_linkorders("framework::Foundation", "png16", "foo")
+    add_linkorders("png16", "foo")
     add_linkorders("dl", "linkgroup::syslib")
     add_linkgroups("m", "pthread", {name = "syslib", group = true})
 end)

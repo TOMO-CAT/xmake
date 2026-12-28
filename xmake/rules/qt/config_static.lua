@@ -31,28 +31,10 @@ function main(target)
         raise("Qt SDK version not found, please run `xmake f --qt_sdkver=xxx` to set it.")
     end
 
-    -- @see
-    -- https://github.com/xmake-io/xmake/issues/1047
-    -- https://github.com/xmake-io/xmake/issues/2791
-    local QtPlatformSupport
-    if qt_sdkver:ge("6.0") then
-        QtPlatformSupport = nil
-    elseif qt_sdkver:ge("5.9") then
-        QtPlatformSupport = "QtPlatformCompositorSupport"
-    else
-        QtPlatformSupport = "QtPlatformSupport"
-    end
-
     -- load some basic plugins and frameworks
     local plugins = {}
     local frameworks = {}
-    if target:is_plat("macosx") then
-        plugins.QCocoaIntegrationPlugin = {linkdirs = "plugins/platforms", links = {"qcocoa", "cups"}}
-        table.insert(frameworks, "QtWidgets")
-        if QtPlatformSupport then
-            table.insert(frameworks, QtPlatformSupport)
-        end
-    elseif target:is_plat("wasm") then
+    if target:is_plat("wasm") then
         plugins.QWasmIntegrationPlugin = {linkdirs = "plugins/platforms", links = {"qwasm"}}
         if qt_sdkver:ge("6.0") then
             table.join2(frameworks, "QtOpenGL")

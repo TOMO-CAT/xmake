@@ -46,9 +46,7 @@ function _load_intel_on_linux(toolchain)
     -- get ifx environments
     local ifxenv = toolchain:config("ifxenv")
     if ifxenv then
-        local ldname = is_host("macosx") and "DYLD_LIBRARY_PATH" or
-                           "LD_LIBRARY_PATH"
-        toolchain:add("runenvs", ldname, ifxenv.libdir)
+        toolchain:add("runenvs", "LD_LIBRARY_PATH", ifxenv.libdir)
     end
 end
 

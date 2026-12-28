@@ -57,13 +57,6 @@ function init(self)
     ,   ["-s"]  = "-s"
     ,   ["-S"]  = "-Wl,-S"
     })
-
-    -- for macho target
-    if self:is_plat("macosx") then
-        self:add("mapflags", {
-            ["-s"] = "-Wl,-x"
-        })
-    end
 end
 
 -- we can only call has_flags in load(),
@@ -87,9 +80,6 @@ function nf_strip(self, level)
         debug = "-Wl,-S"
     ,   all   = "-s"
     }
-    if self:is_plat("macosx") then
-        maps.all = {"-Wl,-x", "-Wl,-dead_strip"}
-    end
     return maps[level]
 end
 
@@ -369,7 +359,7 @@ function nf_linkgroup(self, linkgroup, opt)
     end
     local flags = {}
     local extra = opt.extra
-    if extra and not self:is_plat("macosx", "windows", "mingw") then
+    if extra and not self:is_plat("windows", "mingw") then
         local as_needed = extra.as_needed
         local whole = extra.whole
         local group = extra.group
@@ -569,20 +559,7 @@ end
 
 -- make the link arguments list
 function linkargv(self, objectfiles, targetkind, targetfile, flags, opt)
-
-    -- add rpath for dylib (macho), e.g. -install_name @rpath/file.dylib
-    local flags_extra = {}
-    if targetkind == "shared" and self:is_plat("macosx") then
-        if not table.contains(flags, "-install_name") then
-            table.insert(flags_extra, "-install_name")
-            table.insert(flags_extra, "@rpath/" .. path.filename(targetfile))
-        end
-    end
-
-    -- init arguments
-    opt = opt or {}
-    local argv = table.join("-o", targetfile, objectfiles, flags, flags_extra)
-    return self:program(), argv
+    return self:program(), table.join("-o", targetfile, objectfiles, flags)
 end
 
 -- link the target file
@@ -691,8 +668,6 @@ function _preprocess(program, argv, opt)
             flag == "-I" or flag == "-isystem" or flag == "-include" or flag == "-include-pch" or
             flag == "-isysroot" or flag == "-gcc-toolchain" then
             skipped = 2
-        elseif flag:endswith("xcrun") then
-            skipped = 4
         end
         if skipped > 0 then
             skipped = skipped - 1

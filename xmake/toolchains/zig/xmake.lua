@@ -97,9 +97,6 @@ toolchain("zig", function()
         if toolchain:is_plat("cross") then
             -- xmake f -p cross --toolchain=zig --cross=mips64el-linux-gnuabi64
             target = toolchain:cross()
-        elseif toolchain:is_plat("macosx") then
-            --@see https://github.com/ziglang/zig/issues/14226
-            target = arch .. "-macos-none"
         elseif toolchain:is_plat("linux") then
             if arch == "arm" then
                 target = "arm-linux-gnueabi"

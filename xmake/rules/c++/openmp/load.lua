@@ -23,13 +23,7 @@ function main(target, sourcekind)
     wprint("we no longer need add_rules(\"%s.openmp\") now, you just need to add add_packages(\"openmp\").", sourcekind == "cxx" and "c++" or "c")
     local _, compiler_name = target:tool(sourcekind)
     local flag_name        = sourcekind == "cxx" and "cxxflags" or "cflags"
-    if compiler_name == "clang" or compiler_name == "clangxx" then
-        if target:is_plat("macosx") then
-            target:add(flag_name, "-Xpreprocessor -fopenmp")
-        else
-            target:add(flag_name, "-fopenmp")
-        end
-    elseif compiler_name == "gcc" or compiler_name == "gxx" then
+    if compiler_name == "clang" or compiler_name == "clangxx" or compiler_name == "gcc" or compiler_name == "gxx" then
         target:add(flag_name, "-fopenmp")
     elseif compiler_name == "icc" or compiler_name == "icpc" then
         target:add(flag_name, "-qopenmp")

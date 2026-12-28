@@ -62,9 +62,7 @@ function main(target, opt)
 
     -- get ndk host
     local ndk_host = os.host() .. "-" .. os.arch()
-    if is_host("macosx") then
-        ndk_host = "darwin-x86_64"
-    elseif is_host("linux") then
+    if is_host("linux") then
         ndk_host = "linux-x86_64"
     end
 

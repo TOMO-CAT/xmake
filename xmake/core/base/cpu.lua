@@ -176,20 +176,7 @@ function cpu._info()
     local cpuinfo = cpu._CPUINFO
     if cpuinfo == nil then
         cpuinfo = {}
-        if os.host() == "macosx" then
-            local ok, sysctl_result = os.iorun("/usr/sbin/sysctl -n machdep.cpu.vendor machdep.cpu.model machdep.cpu.family machdep.cpu.features machdep.cpu.brand_string")
-            if ok and sysctl_result then
-                sysctl_result = sysctl_result:trim():split('\n', {plain = true})
-                cpuinfo.vendor_id      = sysctl_result[1]
-                cpuinfo.cpu_model      = sysctl_result[2]
-                cpuinfo.cpu_family     = sysctl_result[3]
-                cpuinfo.cpu_features   = sysctl_result[4]
-                if cpuinfo.cpu_features then
-                    cpuinfo.cpu_features = cpuinfo.cpu_features:lower():gsub("%.", "_")
-                end
-                cpuinfo.cpu_model_name = sysctl_result[5]
-            end
-        elseif os.host() == "linux" then
+        if os.host() == "linux" then
             -- FIXME
             -- local proc_cpuinfo = io.readfile("/proc/cpuinfo")
             local ok, proc_cpuinfo = os.iorun("cat /proc/cpuinfo")
