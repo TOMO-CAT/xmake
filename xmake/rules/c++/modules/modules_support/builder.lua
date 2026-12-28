@@ -183,8 +183,8 @@ function should_build(target, sourcefile, bmifile, opt)
 
     -- need build this object?
     local dryrun = option.get("dry-run")
-    local lastmtime = os.isfile(bmifile or objectfile) and os.mtime(dependfile) or 0
-    if dryrun or depend.is_changed(dependinfo, {lastmtime = lastmtime, values = depvalues}) then
+    if dryrun or not os.isfile(bmifile or objectfile) or
+       depend.is_changed(dependinfo, {mtimefile = dependfile, values = depvalues}) then
         dependinfo.files = {}
         table.insert(dependinfo.files, sourcefile)
         dependinfo.values = depvalues

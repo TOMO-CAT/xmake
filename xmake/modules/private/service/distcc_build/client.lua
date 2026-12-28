@@ -242,21 +242,7 @@ function distcc_build_client:compile(program, argv, opt)
         local cachekey
         if build_cache.is_enabled(opt.target) then
             cachekey = build_cache.cachekey(program, cppinfo, opt.envs)
-            local objectfile_cached, objectfile_infofile = build_cache.get(cachekey)
-            if objectfile_cached then
-                os.cp(objectfile_cached, cppinfo.objectfile)
-                -- we need to update mtime for incremental compilation
-                -- @see https://github.com/xmake-io/xmake/issues/2620
-                os.touch(cppinfo.objectfile, {mtime = os.time()})
-                -- we need to get outdata/errdata to show warnings,
-                -- @see https://github.com/xmake-io/xmake/issues/2452
-                if objectfile_infofile and os.isfile(objectfile_infofile) then
-                    local extrainfo = io.load(objectfile_infofile)
-                    cppinfo.outdata = extrainfo.outdata
-                    cppinfo.errdata = extrainfo.errdata
-                end
-                cached = true
-            end
+            cached = build_cache.restore(cachekey, cppinfo)
         end
 
         -- do distcc compilation

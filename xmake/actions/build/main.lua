@@ -24,6 +24,7 @@ import("core.base.global")
 import("core.base.task")
 import("core.project.rule")
 import("core.project.config")
+import("core.project.depend")
 import("core.project.project")
 import("core.platform.platform")
 import("core.theme.theme")
@@ -117,6 +118,7 @@ function build_targets(targetnames, opt)
     opt = opt or {}
 
     local group_pattern = opt.group_pattern
+    depend.reset()
     try
     {
         function ()
@@ -126,6 +128,7 @@ function build_targets(targetnames, opt)
 
             -- do build
             _do_build(targetnames, group_pattern)
+            depend.reset()
 
             -- do check
             check_targets(targetnames, {build = true})
@@ -143,6 +146,7 @@ function build_targets(targetnames, opt)
         catch
         {
             function (errors)
+                depend.reset()
 
                 -- @see https://github.com/xmake-io/xmake/issues/3401
                 check_targets(targetnames, {build_failure = true})

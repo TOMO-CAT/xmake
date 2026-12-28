@@ -58,8 +58,8 @@ function _do_build_file(target, sourcefile, opt)
     -- we also need avoid the problem of not being able to recompile after the objectfile has been deleted
     -- @see https://github.com/xmake-io/xmake/issues/2551#issuecomment-1183922208
     local depvalues = {compinst:program(), compflags}
-    local lastmtime = os.isfile(objectfile) and os.mtime(dependfile) or 0
-    if not dryrun and not depend.is_changed(dependinfo, {lastmtime = lastmtime, values = depvalues}) then
+    if not dryrun and os.isfile(objectfile) and
+       not depend.is_changed(dependinfo, {mtimefile = dependfile, values = depvalues}) then
         return
     end
 
@@ -117,6 +117,7 @@ function _do_build_file(target, sourcefile, opt)
             table.insert(dependinfo.files, pcoutputfile)
         end
         depend.save(dependinfo, dependfile)
+        depend.mark_updated(objectfile)
     end
 end
 

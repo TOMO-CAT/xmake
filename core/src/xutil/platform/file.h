@@ -97,6 +97,9 @@ typedef struct __xu_file_info_t
     /// the last modify time
     xu_time_t mtime;
 
+    /// nanosecond part of the modification time, zero if unavailable
+    xu_uint32_t mtime_nsec;
+
 } xu_file_info_t;
 
 /* *******************************************************

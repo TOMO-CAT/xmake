@@ -47,7 +47,7 @@ function _make_headerunitflags(target, headerunit, headerunit_mapper)
 end
 
 -- do compile
-function _compile(target, flags, sourcefile, outputfile)
+function _compile(target, flags, sourcefile, outputfile, bmionly)
 
     local dryrun = option.get("dry-run")
     local compinst = target:compiler("cxx")
@@ -62,6 +62,8 @@ function _compile(target, flags, sourcefile, outputfile)
     -- do compile
     if not dryrun then
         assert(compinst:compile(sourcefile, outputfile, {target = target, compflags = flags}))
+        -- With -fmodule-only GCC writes the mapped BMI, not the object passed to -o.
+        depend.mark_updated(bmionly or outputfile)
     end
 end
 
@@ -218,7 +220,7 @@ function make_module_buildjobs(target, batchjobs, job_name, deps, opt)
                     local private_dep = fileconfig and fileconfig.private_dep
                     local bmifile = mapped_bmi or bmifile
                     local flags = {"-x", "c++"}
-                    local sourcefile
+                    local sourcefile, bmionly
                     if target:is_binary() then
                         if mapped_bmi then
                             progress.show(jobopt.progress, "${color.build.target}<%s> ${clear}${color.build.object}compiling.objectfile.$(mode) %s", target:name(), name or opt.cppfile)
@@ -235,13 +237,14 @@ function make_module_buildjobs(target, batchjobs, job_name, deps, opt)
                             progress.show(jobopt.progress, "${color.build.target}<%s> ${clear}${color.build.object}compiling.bmi.$(mode) %s", target:name(), name or opt.cppfile)
                             local module_onlyflag = compiler_support.get_moduleonlyflag(target)
                             table.insert(flags, module_onlyflag)
+                            bmionly = bmifile
                             sourcefile = opt.cppfile
                         end
                     end
                     if option.get("diagnosis") then
                         print("mapper file --------\n%s--------", io.readfile(module_mapper))
                     end
-                    _compile(target, flags, sourcefile, opt.objectfile)
+                    _compile(target, flags, sourcefile, opt.objectfile, bmionly)
                     os.tryrm(module_mapper)
                 else
                     os.tryrm(opt.objectfile) -- force rebuild for .cpp files
