@@ -1,3 +1,4 @@
+set_policy("network.mode", "private")
 add_repositories("filelock-test " .. path.join(os.scriptdir(), "..", "repo"))
 
 add_requires("package_with_failed_dep 1.0.0", "package_with_slow_install 1.0.0", {system = false})

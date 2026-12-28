@@ -15,6 +15,9 @@ xmake 使用全局 package 目录保存依赖的源码、安装结果和 fileloc
 
 ## 测试场景
 
+每轮测试都会清空独立的 `XMAKE_GLOBALDIR`。四个项目只需要本地包，因此都设置了
+`set_policy("network.mode", "private")`，避免克隆远端仓库导致并发任务在启动前就超时。
+
 install 测试启动两个共享同一 `XMAKE_GLOBALDIR` 的项目，并使用三个本地 package：
 
 - `package_with_failed_install`：在 `on_install` 中主动抛出错误。
