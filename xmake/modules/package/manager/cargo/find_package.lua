@@ -137,20 +137,9 @@ function main(name, opt)
     local libfiles = os.files(path.join(librarydir, "*.rlib"))
 
     -- @see https://github.com/xmake-io/xmake/issues/4228
-    local libfiles_native
-    local plat = opt.plat
-    if plat == "macosx" then
-        libfiles_native = os.files(path.join(librarydir, "*.dylib"))
-    else
-        libfiles_native = os.files(path.join(librarydir, "*.so"))
-    end
+    local libfiles_native = os.files(path.join(librarydir, "*.so"))
     -- @see https://github.com/xmake-io/xmake/issues/5156
-    local libfiles_native_host
-    if is_host("macosx") then
-        libfiles_native_host = os.files(path.join(librarydir_host, "*.dylib"))
-    else
-        libfiles_native_host = os.files(path.join(librarydir_host, "*.so"))
-    end
+    local libfiles_native_host = os.files(path.join(librarydir_host, "*.so"))
     for _, libraryfile in ipairs(table.join(libfiles or {}, libfiles_native or {}, libfiles_native_host)) do
         local filename = path.filename(libraryfile)
         local libraryname = filename:split('-', {plain = true})[1]

@@ -19,42 +19,23 @@
 --
 
 -- imports
-import("core.base.option")
-import("core.tool.toolchain")
 import("lib.detect.find_tool")
 
-function _get_all_depends_by_dumpbin(binaryfile, opt)
-end
-
-function _get_all_depends_by_objdump(binaryfile, opt)
+function _get_all_depends_by_objdump(binaryfile)
     local depends
-    local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
     local cachekey = "utils.binary.deplibs"
     local objdump = find_tool("llvm-objdump", {cachekey = cachekey}) or find_tool("objdump", {cachekey = cachekey})
     if objdump then
-        local binarydir = path.directory(binaryfile)
         local argv = {"-p", binaryfile}
-        if plat == "macosx" then
-            argv = {"--macho", "--dylibs-used", binaryfile}
-        end
         local result = try { function () return os.iorunv(objdump.program, argv) end }
         if result then
             for _, line in ipairs(result:split("\n")) do
                 line = line:trim()
-                if plat == "macosx" then
-                    local filename = line:match(".-%.dylib") or line:match(".-%.framework")
-                    if filename then
+                if line:startswith("NEEDED") then
+                    local filename = line:split("%s+")[2]
+                    if filename and filename:endswith(".so") then
                         depends = depends or {}
                         table.insert(depends, filename)
-                    end
-                else
-                    if line:startswith("NEEDED") then
-                        local filename = line:split("%s+")[2]
-                        if filename and filename:endswith(".so") then
-                            depends = depends or {}
-                            table.insert(depends, filename)
-                        end
                     end
                 end
             end
@@ -74,7 +55,6 @@ end
 --
 function _get_all_depends_by_ldd(binaryfile, opt)
     local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
     if plat ~= "linux" and plat ~= "bsd" then
         return
     end
@@ -82,7 +62,6 @@ function _get_all_depends_by_ldd(binaryfile, opt)
     local cachekey = "utils.binary.deplibs"
     local ldd = find_tool("ldd", {cachekey = cachekey})
     if ldd then
-        local binarydir = path.directory(binaryfile)
         local result = try { function () return os.iorunv(ldd.program, {binaryfile}) end }
         if result then
             for _, line in ipairs(result:split("\n")) do
@@ -115,7 +94,6 @@ end
 -- 0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN]
 function _get_all_depends_by_readelf(binaryfile, opt)
     local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
     if plat ~= "linux" and plat ~= "bsd" and plat ~= "android" and plat ~= "cross" then
         return
     end
@@ -123,7 +101,6 @@ function _get_all_depends_by_readelf(binaryfile, opt)
     local cachekey = "utils.binary.deplibs"
     local readelf = find_tool("readelf", {cachekey = cachekey})
     if readelf then
-        local binarydir = path.directory(binaryfile)
         local result = try { function () return os.iorunv(readelf.program, {"-d", binaryfile}) end }
         if result then
             for _, line in ipairs(result:split("\n")) do
@@ -140,39 +117,6 @@ function _get_all_depends_by_readelf(binaryfile, opt)
     return depends
 end
 
--- $ otool -L build/macosx/arm64/release/test
--- build/macosx/arm64/release/test:
---        @rpath/libfoo.dylib (compatibility version 0.0.0, current version 0.0.0)
---        /System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 2048.1.101)
---        /usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
---        /usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1600.151.0)
---        /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1336.0.0)
---
-function _get_all_depends_by_otool(binaryfile, opt)
-    local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
-    if plat ~= "macosx" then
-        return
-    end
-    local depends
-    local cachekey = "utils.binary.deplibs"
-    local otool = find_tool("otool", {cachekey = cachekey})
-    if otool then
-        local binarydir = path.directory(binaryfile)
-        local result = try { function () return os.iorunv(otool.program, {"-L", binaryfile}) end }
-        if result then
-            for _, line in ipairs(result:split("\n")) do
-                local filename = line:match(".-%.dylib") or line:match(".-%.framework")
-                if filename then
-                    depends = depends or {}
-                    table.insert(depends, filename:trim())
-                end
-            end
-        end
-    end
-    return depends
-end
-
 function main(binaryfile, opt)
     opt = opt or {}
     local ops = {
@@ -181,8 +125,6 @@ function main(binaryfile, opt)
     }
     if is_host("linux", "bsd") then
         table.insert(ops, 1, _get_all_depends_by_ldd)
-    elseif is_host("macosx") then
-        table.insert(ops, 1, _get_all_depends_by_otool)
     end
     for _, op in ipairs(ops) do
         local depends = op(binaryfile, opt)

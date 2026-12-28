@@ -51,8 +51,7 @@ function _load_intel_on_linux(toolchain)
     -- get icc environments
     local iccenv = toolchain:config("iccenv")
     if iccenv then
-        local ldname = is_host("macosx") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
-        toolchain:add("runenvs", ldname, iccenv.libdir)
+        toolchain:add("runenvs", "LD_LIBRARY_PATH", iccenv.libdir)
     end
 end
 

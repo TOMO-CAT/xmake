@@ -32,8 +32,7 @@ function _check_intel_on_linux(toolchain)
     end
     ifortenv = find_ifortenv()
     if ifortenv then
-        local ldname = is_host("macosx") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
-        local tool = find_tool("ifort", {force = true, envs = {[ldname] = ifortenv.libdir}, paths = ifortenv.bindir})
+        local tool = find_tool("ifort", {force = true, envs = {LD_LIBRARY_PATH = ifortenv.libdir}, paths = ifortenv.bindir})
         if tool then
             cprint("checking for Intel Fortran Compiler (%s) ... ${color.success}${text.success}", toolchain:arch())
             toolchain:config_set("ifortenv", ifortenv)

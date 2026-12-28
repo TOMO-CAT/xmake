@@ -109,7 +109,7 @@ function _find_intel_on_linux(opt)
     local arch = os.arch() == "x86_64" and "intel64" or "ia32"
     paths = {}
     for _, rootdir in ipairs(oneapi_rootdirs) do
-        table.insert(paths, path.join(rootdir, "*", is_host("macosx") and "mac" or "linux", "bin", arch))
+        table.insert(paths, path.join(rootdir, "*", "linux", "bin", arch))
     end
     if #paths > 0 then
         local ifort = find_file("ifort", paths)

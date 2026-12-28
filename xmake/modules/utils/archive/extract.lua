@@ -420,10 +420,7 @@ function main(archivefile, outputdir, opt)
         }
     else
         extractors = {
-            -- tar supports .zip on macOS but does not on Linux
-            [".zip"] = is_host("macosx") and
-                {_extract_using_unzip, _extract_using_tar, _extract_using_7z} or
-                {_extract_using_unzip, _extract_using_7z},
+            [".zip"] = {_extract_using_unzip, _extract_using_7z},
             [".7z"] = {_extract_using_7z},
             [".gz"] = {
                 _extract_using_gzip, _extract_using_tar, _extract_using_7z

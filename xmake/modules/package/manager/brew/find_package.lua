@@ -103,7 +103,7 @@ function main(name, opt)
     if not brew_pkg_rootdir then
         return
     end
-    brew_pkg_rootdir = path.join(brew_pkg_rootdir, opt.plat == "macosx" and "Cellar" or "opt")
+    brew_pkg_rootdir = path.join(brew_pkg_rootdir, "opt")
 
     -- find package from pkg-config
     local result = _find_package_from_pkgconfig(name,
@@ -145,7 +145,7 @@ function main(name, opt)
             for _, libfile in ipairs(os.files(path.join(pkgdir, "lib", "*.a"))) do
                 table.insert(links, target.linkname(path.filename(libfile), {plat = opt.plat}))
             end
-            for _, libfile in ipairs(os.files(path.join(pkgdir, "lib", opt.plat == "macosx" and "*.dylib" or "*.so"))) do
+            for _, libfile in ipairs(os.files(path.join(pkgdir, "lib", "*.so"))) do
                 if not os.islink(libfile) then
                     table.insert(links, target.linkname(path.filename(libfile), {plat = opt.plat}))
                 end

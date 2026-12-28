@@ -131,7 +131,7 @@ function _find_package(cmake, name, opt)
     envs.CMAKE_BUILD_TYPE = envs.CMAKE_BUILD_TYPE or _cmake_mode(opt.mode or "release")
     try {function() return os.vrunv(cmake.program, {workdir}, {curdir = workdir, envs = envs}) end}
 
-    -- pares defines and includedirs for macosx/linux
+    -- parse defines and includedirs
     local links
     local linkdirs
     local libfiles
@@ -177,7 +177,7 @@ function _find_package(cmake, name, opt)
         end
     end
 
-    -- parse links and linkdirs for macosx/linux
+    -- parse links and linkdirs
     local linkfile = path.join(workdir, "CMakeFiles", testname .. ".dir", "link.txt")
     if os.isfile(linkfile) then
         local linkdata = io.readfile(linkfile)
@@ -188,7 +188,7 @@ function _find_package(cmake, name, opt)
             for _, line in ipairs(os.argv(linkdata)) do
                 local is_ldflags = false
                 local is_library = false
-                for _, suffix in ipairs({".so", ".dylib", ".dylib", ".tbd", ".lib"}) do
+                for _, suffix in ipairs({".so", ".dylib", ".tbd", ".lib"}) do
                     if line:startswith("-Wl,") then
                         is_ldflags = true
                         break

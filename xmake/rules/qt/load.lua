@@ -21,7 +21,6 @@
 import("core.base.semver")
 import("core.project.config")
 import("core.project.target", {alias = "core_target"})
-import("core.base.hashset")
 import("lib.detect.find_library")
 
 -- make link for framework
@@ -285,7 +284,6 @@ function main(target, opt)
     end
 
     -- do frameworks for qt
-    local frameworksset = hashset.new()
     local qt_frameworks = _get_frameworks_from_target(target)
     for _, framework in ipairs(qt_frameworks) do
 
@@ -294,96 +292,34 @@ function main(target, opt)
             -- add private includedirs
             if framework:lower():endswith("private") then
                 local private_dir = framework:sub(1, -#("private") - 1);
-                if target:is_plat("macosx") then
-                    local frameworkdir =
-                        path.join(qt.libdir, framework .. ".framework")
-                    if os.isdir(frameworkdir) then
-                        _add_includedirs(target, path.join(frameworkdir,
-                                                           "Headers", qt.sdkver))
-                        _add_includedirs(target, path.join(frameworkdir,
-                                                           "Headers", qt.sdkver,
-                                                           private_dir))
-                    else
-                        _add_includedirs(target, path.join(qt.includedir,
-                                                           private_dir,
-                                                           qt.sdkver,
-                                                           private_dir))
-                        _add_includedirs(target, path.join(qt.includedir,
-                                                           private_dir,
-                                                           qt.sdkver))
-                    end
-                else
-                    _add_includedirs(target, path.join(qt.includedir,
-                                                       private_dir, qt.sdkver,
-                                                       private_dir))
-                    _add_includedirs(target, path.join(qt.includedir,
-                                                       private_dir, qt.sdkver))
-                end
+                _add_includedirs(target, path.join(qt.includedir,
+                                                   private_dir, qt.sdkver,
+                                                   private_dir))
+                _add_includedirs(target, path.join(qt.includedir,
+                                                   private_dir, qt.sdkver))
             else
                 -- add definitions
                 target:add("defines",
                            "QT_" .. framework:sub(3):upper() .. "_LIB")
 
                 -- add includedirs
-                if target:is_plat("macosx") then
-                    local frameworkdir =
-                        path.join(qt.libdir, framework .. ".framework")
-                    if os.isdir(frameworkdir) and
-                        os.isdir(path.join(frameworkdir, "Headers")) then
-                        _add_includedirs(target,
-                                         path.join(frameworkdir, "Headers"))
-                        -- e.g. QtGui.framework/Headers/5.15.0/QtGui/qpa/qplatformopenglcontext.h
-                        -- https://github.com/xmake-io/xmake/issues/1226
-                        _add_includedirs(target, path.join(frameworkdir,
-                                                           "Headers", qt.sdkver))
-                        _add_includedirs(target, path.join(frameworkdir,
-                                                           "Headers", qt.sdkver,
-                                                           framework))
-                        frameworksset:insert(framework)
-                    else
-                        local link = _link(target, qt.libdir, framework,
-                                           qt_sdkver, infix)
-                        target:add("syslinks", link)
-                        _add_qmakeprllibs(target,
-                                          path.join(qt.libdir, link .. ".prl"),
-                                          qt.libdir)
-                        _add_includedirs(target,
-                                         path.join(qt.includedir, framework))
-                        -- e.g. QtGui/5.15.0/QtGui/qpa/qplatformopenglcontext.h
-                        _add_includedirs(target, path.join(qt.includedir,
-                                                           framework, qt.sdkver))
-                        _add_includedirs(target, path.join(qt.includedir,
-                                                           framework, qt.sdkver,
-                                                           framework))
-                    end
-                else
-                    local link = _link(target, qt.libdir, framework, qt_sdkver,
-                                       infix)
-                    target:add("syslinks", link)
-                    _add_qmakeprllibs(target,
-                                      path.join(qt.libdir, link .. ".prl"),
-                                      qt.libdir)
-                    _add_includedirs(target, path.join(qt.includedir, framework))
-                    _add_includedirs(target, path.join(qt.includedir, framework,
-                                                       qt.sdkver))
-                    _add_includedirs(target, path.join(qt.includedir, framework,
-                                                       qt.sdkver, framework))
-                end
+                local link = _link(target, qt.libdir, framework, qt_sdkver,
+                                   infix)
+                target:add("syslinks", link)
+                _add_qmakeprllibs(target,
+                                  path.join(qt.libdir, link .. ".prl"),
+                                  qt.libdir)
+                _add_includedirs(target, path.join(qt.includedir, framework))
+                _add_includedirs(target, path.join(qt.includedir, framework,
+                                                   qt.sdkver))
+                _add_includedirs(target, path.join(qt.includedir, framework,
+                                                   qt.sdkver, framework))
             end
-        elseif target:is_plat("macosx") then
-            -- @see https://github.com/xmake-io/xmake/issues/5336
-            frameworksset:insert(framework)
         end
     end
 
-    -- remove private frameworks
-    local local_frameworks = {}
-    for _, framework in ipairs(target:get("frameworks")) do
-        if frameworksset:has(framework) then
-            table.insert(local_frameworks, framework)
-        end
-    end
-    target:set("frameworks", local_frameworks)
+    -- Qt frameworks have been translated to include paths and system libraries.
+    target:set("frameworks", nil)
 
     -- add some static third-party links if exists
     -- and exclude qt framework libraries, e.g. libQt5xxx.a, Qt5xxx.lib
@@ -405,44 +341,17 @@ function main(target, opt)
     end
 
     -- add includedirs, linkdirs
-    if target:is_plat("macosx") then
-        target:add("frameworks", "DiskArbitration", "IOKit", "CoreFoundation",
-                   "CoreGraphics", "OpenGL")
-        target:add("frameworks", "Carbon", "Foundation", "AppKit", "Security",
-                   "SystemConfiguration")
-        if not frameworksset:empty() then
-            target:add("frameworkdirs", qt.libdir)
-            target:add("rpathdirs", "@executable_path/Frameworks", qt.libdir)
-        else
-            target:add("rpathdirs", qt.libdir)
-
-            -- remove qt frameworks
-            local frameworks = table.wrap(target:get("frameworks"))
-            for i = #frameworks, 1, -1 do
-                local framework = frameworks[i]
-                if framework:startswith("Qt") then
-                    table.remove(frameworks, i)
-                end
-            end
-            target:set("frameworks", frameworks)
-        end
-        _add_includedirs(target, qt.includedir)
-        _add_includedirs(target, path.join(qt.mkspecsdir, "macx-clang"))
-        target:add("linkdirs", qt.libdir)
-    elseif target:is_plat("linux") then
-        target:set("frameworks", nil)
+    if target:is_plat("linux") then
         _add_includedirs(target, qt.includedir)
         _add_includedirs(target, path.join(qt.mkspecsdir, "linux-g++"))
         target:add("rpathdirs", qt.libdir)
         target:add("linkdirs", qt.libdir)
     elseif target:is_plat("android") then
-        target:set("frameworks", nil)
         _add_includedirs(target, qt.includedir)
         _add_includedirs(target, path.join(qt.mkspecsdir, "android-clang"))
         target:add("rpathdirs", qt.libdir)
         target:add("linkdirs", qt.libdir)
     elseif target:is_plat("wasm") then
-        target:set("frameworks", nil)
         _add_includedirs(target, qt.includedir)
         _add_includedirs(target, path.join(qt.mkspecsdir, "wasm-emscripten"))
         target:add("rpathdirs", qt.libdir)

@@ -25,7 +25,6 @@ import("core.project.rule")
 import("core.project.project")
 import("core.language.language")
 import("private.utils.batchcmds")
-import("private.utils.executable_path")
 import("private.utils.rule_groups")
 import("plugins.project.utils.target_cmds", {rootdir = os.programdir()})
 import("actions.test.main", {rootdir = os.programdir(), alias = "test_action"})
@@ -62,7 +61,7 @@ function _translate_arguments(arguments)
     local cc = path.basename(arguments[1]):lower()
     local is_include = false
     local lsp = _get_lsp()
-    for idx, arg in ipairs(arguments) do
+    for _, arg in ipairs(arguments) do
         -- convert path to string, maybe we need to convert path, but not supported now.
         arg = tostring(arg)
 
@@ -106,13 +105,6 @@ function _translate_arguments(arguments)
             is_include = true
         end
         if arg then
-            -- improve to support for "/usr/bin/xcrun -sdk macosx clang"
-            -- @see
-            -- https://github.com/xmake-io/xmake/issues/3159
-            -- https://github.com/xmake-io/xmake/issues/3286
-            if idx == 1 then
-                arg = executable_path(arg)
-            end
             table.insert(args, arg)
         end
     end

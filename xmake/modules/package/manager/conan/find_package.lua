@@ -33,7 +33,7 @@ end
 
 -- get conan platform
 function _conan_get_plat(opt)
-    local plats = {macosx = "Macos", linux = "Linux", cross = "Linux", android = "Android"}
+    local plats = {linux = "Linux", cross = "Linux", android = "Android"}
     return plats[opt.plat]
 end
 

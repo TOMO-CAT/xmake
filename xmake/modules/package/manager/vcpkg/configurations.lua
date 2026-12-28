@@ -28,7 +28,6 @@ function arch(arch)
         ["armeabi-v7a"] = "arm",
         ["arm64-v8a"]   = "arm64",
 
-        -- ios: arm64 armv7 armv7s i386
         armv7           = "arm",
         armv7s          = "arm",
         arm64           = "arm64",
@@ -39,7 +38,6 @@ end
 -- get platform for vcpkg
 function plat(plat)
     local plats = {
-        macosx          = "osx",
         bsd             = "freebsd",
     }
     return plats[plat] or plat
@@ -57,12 +55,6 @@ function triplet(configs, plat, arch)
     elseif plat == "linux" then
         -- x64-linux-dynamic
         if arch == "x64" and configs.shared then
-            triplet = triplet .. "-dynamic"
-        end
-    elseif plat == "osx" then
-        -- x64-osx-dynamic
-        -- arm64-osx-dynamic
-        if (arch == "x64" or arch == "arm64") and configs.shared then
             triplet = triplet .. "-dynamic"
         end
     end

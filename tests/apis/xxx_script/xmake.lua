@@ -1,15 +1,15 @@
 target("test")
 
-    before_build("macosx|arm64", "macosx", function (target)
-        assert(target:is_plat("macosx"))
+    before_build("bsd|x86_64", "bsd", function (target)
+        assert(target:is_plat("bsd"))
     end)
 
     before_build(function (target)
         print("before_build")
     end)
 
-    on_build("macosx|native", function (target)
-        print("build macosx:native")
+    on_build("bsd|native", function (target)
+        print("build bsd:native")
     end)
 
     on_build(function (target)
@@ -20,8 +20,8 @@ target("test")
         print("after_build")
     end)
 
-    after_build("!macosx", function (target)
-        print("after_build !macosx")
+    after_build("!bsd", function (target)
+        print("after_build !bsd")
     end)
 
     after_build("!linux", function (target)

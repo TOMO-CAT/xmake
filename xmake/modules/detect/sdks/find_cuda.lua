@@ -32,20 +32,11 @@ function _find_sdkdir(version)
     -- init the search directories
     local paths = {}
     if version then
-        if is_host("macosx") then
-            table.insert(paths, format("/Developer/NVIDIA/CUDA-%s/bin", version))
-        else
-            table.insert(paths, format("/usr/local/cuda-%s/bin", version))
-        end
+        table.insert(paths, format("/usr/local/cuda-%s/bin", version))
     else
-        if is_host("macosx") then
-            table.insert(paths, "/Developer/NVIDIA/CUDA/bin")
-            table.insert(paths, "/Developer/NVIDIA/CUDA*/bin")
-        else
-            -- find from default symbol link dir
-            table.insert(paths, "/usr/local/cuda/bin")
-            table.insert(paths, "/usr/local/cuda*/bin")
-        end
+        -- find from default symbol link dir
+        table.insert(paths, "/usr/local/cuda/bin")
+        table.insert(paths, "/usr/local/cuda*/bin")
         table.insert(paths, "$(env PATH)")
     end
 

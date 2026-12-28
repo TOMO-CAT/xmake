@@ -31,11 +31,9 @@ function _check_intel_on_linux(toolchain)
     end
     icxenv = find_icxenv()
     if icxenv then
-        local ldname = is_host("macosx") and "DYLD_LIBRARY_PATH" or
-                           "LD_LIBRARY_PATH"
         local tool = find_tool("icx", {
             force = true,
-            envs = {[ldname] = icxenv.libdir},
+            envs = {LD_LIBRARY_PATH = icxenv.libdir},
             paths = icxenv.bindir
         })
         if tool then

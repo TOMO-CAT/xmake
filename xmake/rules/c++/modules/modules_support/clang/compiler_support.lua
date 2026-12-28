@@ -67,9 +67,7 @@ function _get_cpplibrary_name(target)
     elseif target:has_runtime("stdc++_shared", "stdc++_static") then
         return "stdc++"
     end
-    if target:is_plat("macosx") then
-        return "c++"
-    elseif target:is_plat("linux") then
+    if target:is_plat("linux") then
         return "stdc++"
     end
 end

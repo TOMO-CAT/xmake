@@ -38,12 +38,8 @@ rule("python.library")
         else
             target:set("extension", ".so")
         end
-        -- fix segmentation fault for macosx
         -- @see https://github.com/xmake-io/xmake/issues/2177#issuecomment-1209398292
-        if target:is_plat("macosx", "linux") then
-            if target:is_plat("macosx") then
-                target:add("shflags", "-undefined dynamic_lookup", {force = true})
-            end
+        if target:is_plat("linux") then
             for _, pkg in pairs(target:pkgs()) do
                 local links = pkg:get("links")
                 if links then

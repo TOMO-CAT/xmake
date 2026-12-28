@@ -25,7 +25,6 @@ import("core.tool.toolchain")
 import("core.tool.linker")
 import("core.tool.compiler")
 import("lib.detect.find_tool")
-import("private.utils.executable_path")
 import("private.utils.toolchain", {alias = "toolchain_utils"})
 
 -- get build directory
@@ -77,28 +76,6 @@ function _insert_cross_configs(package, file, opt)
     file:print("[host_machine]")
     if opt.host_machine then
         file:print("%s", opt.host_machine)
-    elseif package:is_plat("macosx") then
-        local cpu
-        local cpu_family
-        if package:is_arch("arm64") then
-            cpu = "aarch64"
-            cpu_family = "aarch64"
-        elseif package:is_arch("armv7") then
-            cpu = "arm"
-            cpu_family = "arm"
-        elseif package:is_arch("x64", "x86_64") then
-            cpu = "x86_64"
-            cpu_family = "x86_64"
-        elseif package:is_arch("x86", "i386") then
-            cpu = "i686"
-            cpu_family = "x86"
-        else
-            raise("unsupported arch(%s)", package:arch())
-        end
-        file:print("system = 'darwin'")
-        file:print("cpu_family = '%s'", cpu_family)
-        file:print("cpu = '%s'", cpu)
-        file:print("endian = 'little'")
     elseif package:is_plat("android") then
         local cpu
         local cpu_family
@@ -160,7 +137,7 @@ function _get_configs_file(package, opt)
         file:print("[binaries]")
         local cc = package:build_getenv("cc")
         if cc then
-            file:print("c=['%s']", executable_path(cc))
+            file:print("c=['%s']", cc)
         end
 
         local cxx = package:build_getenv("cxx")
@@ -181,32 +158,32 @@ function _get_configs_file(package, opt)
                     cxx = name
                 end
             end
-            file:print("cpp=['%s']", executable_path(cxx))
+            file:print("cpp=['%s']", cxx)
         end
 
         local ld = package:build_getenv("ld")
         if ld then
-            file:print("ld=['%s']", executable_path(ld))
+            file:print("ld=['%s']", ld)
         end
         local ar = package:build_getenv("ar")
         if ar then
-            file:print("ar=['%s']", executable_path(ar))
+            file:print("ar=['%s']", ar)
         end
         local strip = package:build_getenv("strip")
         if strip then
-            file:print("strip=['%s']", executable_path(strip))
+            file:print("strip=['%s']", strip)
         end
         local ranlib = package:build_getenv("ranlib")
         if ranlib then
-            file:print("ranlib=['%s']", executable_path(ranlib))
+            file:print("ranlib=['%s']", ranlib)
         end
         local cmake = find_tool("cmake")
         if cmake then
-            file:print("cmake=['%s']", executable_path(cmake.program))
+            file:print("cmake=['%s']", cmake.program)
         end
         local pkgconfig = _get_pkgconfig(package)
         if pkgconfig then
-            file:print("pkgconfig=['%s']", executable_path(pkgconfig))
+            file:print("pkgconfig=['%s']", pkgconfig)
         end
         file:print("")
 

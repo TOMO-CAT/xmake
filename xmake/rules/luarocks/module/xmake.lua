@@ -25,13 +25,7 @@ rule("luarocks.module", function()
         import("core.project.target", {alias = "project_target"})
 
         -- set kind
-        if target:is_plat("macosx") then
-            target:set("kind", "binary")
-            target:add("ldflags", "-bundle", "-undefined dynamic_lookup",
-                       {force = true})
-        else
-            target:set("kind", "shared")
-        end
+        target:set("kind", "shared")
 
         -- set library name
         local modulename = target:name():split('.', {plain = true})

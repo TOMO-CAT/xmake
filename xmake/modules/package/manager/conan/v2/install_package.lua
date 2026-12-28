@@ -129,8 +129,7 @@ end
 
 -- get os
 function _conan_get_os(plat)
-    local map = {macosx   = "Macos",
-                 linux    = "Linux",
+    local map = {linux    = "Linux",
                  cross    = "Linux",
                  android  = "Android"}
     return assert(map[plat], "unknown os(%s)!", plat)

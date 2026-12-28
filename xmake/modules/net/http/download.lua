@@ -30,16 +30,11 @@ function _get_user_agent()
     if _g._USER_AGENT == nil then
 
         -- init systems
-        local systems = {macosx = "Macintosh", linux = "Linux"}
+        local systems = {linux = "Linux"}
 
         -- os user agent
         local os_user_agent = ""
-        if is_host("macosx") then
-            local osver = try { function() return os.iorun("/usr/bin/sw_vers -productVersion") end }
-            if osver then
-                os_user_agent = ("Intel Mac OS X " .. (osver or "")):trim()
-            end
-        elseif is_subhost("linux") then
+        if is_subhost("linux") then
             local osver = try { function () return os.iorun("uname -r") end }
             if osver then
                 os_user_agent = (os_user_agent .. " " .. (osver or "")):trim()

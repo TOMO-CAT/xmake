@@ -211,13 +211,6 @@ function tty.term()
             end
         end
 
-        -- get term from system
-        if term == nil then
-            local subhost = xmake._SUBHOST
-            if subhost == "macosx" then
-                term = "xterm"
-            end
-        end
         tty._TERM = term or "unknown"
     end
     return tty._TERM
@@ -278,43 +271,11 @@ end
 
 -- has 256 colors?
 function tty.has_color256()
-
-    local has_color256 = tty._HAS_COLOR256
-    if has_color256 == nil then
-
-        -- detect it from $COLORTERM
-        if has_color256 == nil then
-            local colorterm = tty._colorterm()
-            if colorterm == "nocolor" then
-                has_color256 = false
-            elseif colorterm and (colorterm:find("256color", 1, true) or colorterm:find("color256", 1, true)) then
-                has_color256 = true
-            elseif tty.has_color24() then
-                has_color256 = true
-            end
-        end
-
-        -- detect it from $TERM
-        local term = tty.term()
-        local term_env = os.getenv("TERM")
-        if has_color256 == nil then
-            if term_env and (term_env:find("256color", 1, true) or term_env:find("color256", 1, true)) then
-                has_color256 = true
-            end
-        end
-
-        -- detect it from system
-        if has_color256 == nil then
-            if os.host() == "linux" or os.host("macosx") then
-                -- alway enabled for linux/macOS, $TERM maybe xterm, not xterm-256color, but it is supported
-                has_color256 = true
-            else
-                has_color256 = false
-            end
-        end
-        tty._HAS_COLOR256 = has_color256 or false
+    if tty._HAS_COLOR256 == nil then
+        -- Default to 256 colors even when TERM only advertises xterm.
+        tty._HAS_COLOR256 = tty._colorterm() ~= "nocolor"
     end
-    return has_color256
+    return tty._HAS_COLOR256
 end
 
 -- has 24bits true color?

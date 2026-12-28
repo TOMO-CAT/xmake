@@ -46,10 +46,7 @@ rule("swig.base")
             target:set("prefixname", "")
             target:set("extension", ".so")
         elseif moduletype == "java" then
-            if target:is_plat("macosx") then
-                target:set("prefixname", "lib")
-                target:set("extension", ".dylib")
-            elseif target:is_plat("linux") then
+            if target:is_plat("linux") then
                 target:set("prefixname", "lib")
                 target:set("extension", ".so")
             end

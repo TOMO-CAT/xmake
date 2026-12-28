@@ -32,7 +32,7 @@ end
 ```lua
 platform("android", function()
     set_os("android")
-    set_hosts("macosx", "linux", "windows")
+    set_hosts("linux", "windows")
     set_toolchains("envs", "ndk", "rust")
     ...
 end)

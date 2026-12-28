@@ -43,8 +43,6 @@ function _get_configs(package, configs)
             end
             table.insert(configs, "platform=android")
             table.insert(configs, "android_arch=" .. scons_android_arch)
-        elseif package:is_plat("macosx") then
-            table.insert(configs, "platform=osx")
         elseif package:is_plat("linux") then
             table.insert(configs, "platform=linux")
         elseif package:is_plat("bsd") then

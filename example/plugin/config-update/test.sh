@@ -40,6 +40,11 @@ assert_contains_string() {
     fi
 }
 
+if [[ $(XMAKE_COLORTERM=nocolor xmake cu --help | grep -c -- '--require=') != 1 ]]; then
+    error "Expected exactly one --require option in xmake cu --help"
+    exit 1
+fi
+
 xmake f -cv
 
 xmake f --policies=package.precompiled:n,package.install_only

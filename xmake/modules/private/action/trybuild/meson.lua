@@ -37,13 +37,7 @@ end
 
 -- is cross compilation?
 function _is_cross_compilation()
-    if not is_plat(os.subhost()) then
-        return true
-    end
-    if is_plat("macosx") and not is_arch(os.subarch()) then
-        return true
-    end
-    return false
+    return not is_plat(os.subhost())
 end
 
 -- get pkg-config
@@ -75,7 +69,7 @@ function _get_cross_file(buildir)
         file:print("[binaries]")
         local cc = _get_buildenv("cc")
         if cc then
-            -- we need to split it, maybe is `xcrun -sdk macosx clang`
+            -- Split compiler commands such as `ccache clang`.
             file:print("c=['%s']", table.concat(os.argv(cc), "', '"))
         end
         local cxx = _get_buildenv("cxx")
@@ -131,29 +125,7 @@ function _get_cross_file(buildir)
 
         -- host machine
         file:print("[host_machine]")
-        if is_plat("macosx") then
-            local cpu
-            local cpu_family
-            if is_arch("arm64") then
-                cpu = "aarch64"
-                cpu_family = "aarch64"
-            elseif is_arch("armv7") then
-                cpu = "arm"
-                cpu_family = "arm"
-            elseif is_arch("x64", "x86_64") then
-                cpu = "x86_64"
-                cpu_family = "x86_64"
-            elseif is_arch("x86", "i386") then
-                cpu = "i686"
-                cpu_family = "x86"
-            else
-                raise("unsupported arch(%s)", config.arch())
-            end
-            file:print("system = 'darwin'")
-            file:print("cpu_family = '%s'", cpu_family)
-            file:print("cpu = '%s'", cpu)
-            file:print("endian = 'little'")
-        elseif is_plat("android") then
+        if is_plat("android") then
             raise("android has been not supported now!")
         elseif is_plat("wasm") then
             file:print("system = 'emscripten'")

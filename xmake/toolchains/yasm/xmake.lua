@@ -29,9 +29,7 @@ toolchain("yasm", function()
 
     -- on load
     on_load(function (toolchain)
-        if toolchain:is_plat("macosx") then
-            toolchain:add("yasm.asflags", "-f", toolchain:is_arch("x86_64") and "macho64" or "macho32")
-        elseif toolchain:is_plat("linux", "bsd") then
+        if toolchain:is_plat("linux", "bsd") then
             toolchain:add("yasm.asflags", "-f", toolchain:is_arch("x86_64") and "elf64" or "elf32")
         end
     end)

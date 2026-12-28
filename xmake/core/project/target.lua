@@ -982,7 +982,7 @@ function _instance:soname()
     if not self:is_shared() then
         return
     end
-    if not self:is_plat("macosx", "linux", "bsd", "cross") then
+    if not self:is_plat("linux", "bsd", "cross") then
         return
     end
     local version = self:get("version")

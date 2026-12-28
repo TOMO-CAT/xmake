@@ -156,7 +156,7 @@ function main(conan, name, opt)
     end
 
     -- set platform
-    local plats = {macosx = "Macos", linux = "Linux", cross = "Linux", android = "Android"}
+    local plats = {linux = "Linux", cross = "Linux", android = "Android"}
     table.insert(argv, "-s")
     local plat = plats[opt.plat]
     if plat then

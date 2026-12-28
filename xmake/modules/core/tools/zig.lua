@@ -89,14 +89,10 @@ end
 -- make the rpathdir flag
 function nf_rpathdir(self, dir)
     dir = path.translate(dir)
-    if self:is_plat("macosx") then
-        return {"-rpath", (dir:gsub("%$ORIGIN", "@loader_path"))}
-    else
-        return {"-rpath", (dir:gsub("@[%w_]+", function (name)
-            local maps = {["@loader_path"] = "$ORIGIN", ["@executable_path"] = "$ORIGIN"}
-            return maps[name]
-        end))}
-    end
+    return {"-rpath", (dir:gsub("@[%w_]+", function (name)
+        local maps = {["@loader_path"] = "$ORIGIN", ["@executable_path"] = "$ORIGIN"}
+        return maps[name]
+    end))}
 end
 
 -- make the link arguments list

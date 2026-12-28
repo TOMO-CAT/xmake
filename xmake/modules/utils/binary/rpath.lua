@@ -19,58 +19,23 @@
 --
 
 -- imports
-import("core.base.option")
 import("lib.detect.find_tool")
 
-function _replace_rpath_vars(rpath, opt)
-    local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
-    if plat == "macosx" then
-        rpath = rpath:gsub("%$ORIGIN", "@loader_path")
-    else
-        rpath = rpath:gsub("@loader_path", "$ORIGIN")
-        rpath = rpath:gsub("@executable_path", "$ORIGIN")
-    end
-    return rpath
-end
-
-function _get_rpath_list_by_objdump(binaryfile, opt)
+function _get_rpath_list_by_objdump(binaryfile)
     local list
-    local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
     local cachekey = "utils.binary.rpath"
     local objdump = find_tool("llvm-objdump", {cachekey = cachekey}) or find_tool("objdump", {cachekey = cachekey})
     if objdump then
-        local binarydir = path.directory(binaryfile)
         local argv = {"-x", binaryfile}
-        if plat == "macosx" then
-            argv = {"--macho", "-x", binaryfile}
-        end
         local result = try { function () return os.iorunv(objdump.program, argv) end }
         if result then
-            local cmd = false
             for _, line in ipairs(result:split("\n")) do
                 line = line:trim()
-                if plat == "macosx" then
-                    if not cmd and line:find("cmd LC_RPATH", 1, true) then
-                        cmd = true
-                    elseif cmd and (line:find("cmd ", 1, true) or line:find("Load command", 1, true)) then
-                        cmd = false
-                    end
-                    if cmd then
-                        local p = line:match("path (.-) %(")
-                        if p then
-                            list = list or {}
-                            table.insert(list, p:trim())
-                        end
-                    end
-                else
-                    if line:startswith("RUNPATH") or line:startswith("RPATH") then
-                        local p = line:split("%s+")[2]
-                        if p then
-                            list = list or {}
-                            table.insert(list, p:trim())
-                        end
+                if line:startswith("RUNPATH") or line:startswith("RPATH") then
+                    local p = line:split("%s+")[2]
+                    if p then
+                        list = list or {}
+                        table.insert(list, p:trim())
                     end
                 end
             end
@@ -93,7 +58,6 @@ end
 -- 0x000000000000000f (RPATH)              Library rpath: [$ORIGIN]
 function _get_rpath_list_by_readelf(binaryfile, opt)
     local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
     if plat ~= "linux" and plat ~= "bsd" and plat ~= "android" and plat ~= "cross" then
         return
     end
@@ -101,7 +65,6 @@ function _get_rpath_list_by_readelf(binaryfile, opt)
     local cachekey = "utils.binary.rpath"
     local readelf = find_tool("readelf", {cachekey = cachekey})
     if readelf then
-        local binarydir = path.directory(binaryfile)
         local result = try { function () return os.iorunv(readelf.program, {"-d", binaryfile}) end }
         if result then
             for _, line in ipairs(result:split("\n")) do
@@ -124,154 +87,21 @@ function _get_rpath_list_by_readelf(binaryfile, opt)
     return list
 end
 
--- $ otool -l build/macosx/arm64/release/test
--- build/macosx/arm64/release/test:
---          cmd LC_RPATH
---      cmdsize 32
---         path @loader_path (offset 12)
---
-function _get_rpath_list_by_otool(binaryfile, opt)
-    local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
-    if plat ~= "macosx" then
-        return
-    end
-    local list
-    local cachekey = "utils.binary.rpath"
-    local otool = find_tool("otool", {cachekey = cachekey})
-    if otool then
-        local binarydir = path.directory(binaryfile)
-        local result = try { function () return os.iorunv(otool.program, {"-l", binaryfile}) end }
-        if result then
-            local cmd = false
-            for _, line in ipairs(result:split("\n")) do
-                if not cmd and line:find("cmd LC_RPATH", 1, true) then
-                    cmd = true
-                elseif cmd and (line:find("cmd ", 1, true) or line:find("Load command", 1, true)) then
-                    cmd = false
-                end
-                if cmd then
-                    local p = line:match("path (.-) %(")
-                    if p then
-                        list = list or {}
-                        table.insert(list, p:trim())
-                    end
-                end
-            end
-        end
-    end
-    return list
-end
-
--- install_name_tool -add_rpath <rpath> binaryfile
-function _insert_rpath_by_install_name_tool(binaryfile, rpath, opt)
-    local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
-    if plat ~= "macosx" then
-        return false
-    end
-    local ok = try { function ()
-        os.vrunv("install_name_tool", {"-add_rpath", rpath, binaryfile})
-        return true
-    end }
-    return ok
-end
-
--- install_name_tool -rpath <rpath_old> <rpath_new> binaryfile
-function _change_rpath_by_install_name_tool(binaryfile, rpath_old, rpath_new, opt)
-    local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
-    if plat ~= "macosx" then
-        return false
-    end
-    local ok = try { function ()
-        os.vrunv("install_name_tool", {"-rpath", rpath_old, rpath_new, binaryfile})
-        return true
-    end }
-    return ok
-end
-
--- install_name_tool -delete_rpath <rpath> binaryfile
-function _remove_rpath_by_install_name_tool(binaryfile, rpath, opt)
-    local plat = opt.plat or os.host()
-    local arch = opt.arch or os.arch()
-    if plat ~= "macosx" then
-        return false
-    end
-    local ok = try { function ()
-        os.vrunv("install_name_tool", {"-delete_rpath", rpath, binaryfile})
-        return true
-    end }
-    return ok
-end
-
 -- get rpath list
 function list(binaryfile, opt)
-    opt = opt or {}
-    local ops = {
-        _get_rpath_list_by_objdump,
-        _get_rpath_list_by_readelf
-    }
-    if is_host("macosx") then
-        table.insert(ops, 1, _get_rpath_list_by_otool)
-    end
-    for _, op in ipairs(ops) do
-        local result = op(binaryfile, opt)
-        if result then
-            return result
-        end
-    end
+    return _get_rpath_list_by_objdump(binaryfile) or _get_rpath_list_by_readelf(binaryfile, opt or {})
 end
 
--- insert rpath
+-- Keep the batch command API. The supported platforms have no post-link
+-- rpath editor; rpaths are set at link time.
 function insert(binaryfile, rpath, opt)
-    opt = opt or {}
-    local ops = {}
-    if is_host("macosx") then
-        table.insert(ops, 1, _insert_rpath_by_install_name_tool)
-    end
-    rpath = _replace_rpath_vars(rpath, opt)
-    for _, op in ipairs(ops) do
-        if op(binaryfile, rpath, opt) then
-            break
-        end
-    end
 end
 
--- change rpath
 function change(binaryfile, rpath_old, rpath_new, opt)
-    opt = opt or {}
-    local ops = {}
-    if is_host("macosx") then
-        table.insert(ops, 1, _change_rpath_by_install_name_tool)
-    end
-    rpath_old = _replace_rpath_vars(rpath_old, opt)
-    rpath_new = _replace_rpath_vars(rpath_new, opt)
-    for _, op in ipairs(ops) do
-        if op(binaryfile, rpath_old, rpath_new, opt) then
-            break
-        end
-    end
 end
 
--- remove rpath
 function remove(binaryfile, rpath, opt)
-    opt = opt or {}
-    local ops = {}
-    if is_host("macosx") then
-        table.insert(ops, 1, _remove_rpath_by_install_name_tool)
-    end
-    rpath = _replace_rpath_vars(rpath, opt)
-    for _, op in ipairs(ops) do
-        if op(binaryfile, rpath, opt) then
-            break
-        end
-    end
 end
 
--- clean rpath
 function clean(binaryfile, opt)
-    for _, rpath in ipairs(list(binaryfile, opt)) do
-        remove(binaryfile, rpath, opt)
-    end
 end

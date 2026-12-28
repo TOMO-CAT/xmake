@@ -21,7 +21,6 @@
 -- imports
 import("lib.detect.find_program")
 import("lib.detect.find_programver")
-import("core.cache.detectcache")
 
 -- find gcc
 --
@@ -32,7 +31,7 @@ import("core.cache.detectcache")
 -- @code
 --
 -- local gcc = find_gcc()
--- local gcc, version, hintname = find_gcc({program = "xcrun -sdk macosx gcc", version = true})
+-- local gcc, version, hintname = find_gcc({program = "gcc", version = true})
 --
 -- @endcode
 --
@@ -43,18 +42,5 @@ function main(opt)
     if program and opt.version then
         version = find_programver(program, opt)
     end
-
-    local is_clang = false
-    if program and is_host("macosx") then
-        local cachekey = "find_gcc_versioninfo_" .. program
-        local versioninfo = detectcache:get(cachekey)
-        if versioninfo == nil then
-            versioninfo = os.iorunv(program, {"--version"}, {envs = opt.envs})
-            detectcache:set(cachekey, versioninfo)
-        end
-        if versioninfo and versioninfo:find("clang", 1, true) then
-            is_clang = true
-        end
-    end
-    return program, version, (is_clang and "clang" or "gcc")
+    return program, version, "gcc"
 end

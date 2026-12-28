@@ -520,50 +520,48 @@ force to build in current directory via run `xmake -P .`]], os.projectdir())
         project.load_targets({recheck = recheck})
 
         -- 默认开启软链功能, `package.enable_softlink_installdir` policy 只用于控制是否将 -isystem 绝对路径转化成 -I 软链
-        if true or project.policy("package.enable_softlink_installdir") then
-            -- after install xrepo packages, we will call `os.tryrm()` to delete `package:data("cleanable_sourcedir")`,
-            -- and deleting the sourcedir will remove the installdir of the dependent packages that
-            -- are symlibked in `${sourcedir}/build/.pkg`, so we choose not to create softlink in XREPO
-            if not os.getenv("XMAKE_IN_XREPO") then
-                -- mkdir a softlink to all packages' installdir to avoid using absolute paths with the __FILE__ macro
-                -- @see https://github.com/TOMO-CAT/xmake/issues/62
-                local requires = project.required_packages()
-                if requires then
-                    -- 直接依赖的 package
-                    local direct_pkgs = {}
+        -- after install xrepo packages, we will call `os.tryrm()` to delete `package:data("cleanable_sourcedir")`,
+        -- and deleting the sourcedir will remove the installdir of the dependent packages that
+        -- are symlibked in `${sourcedir}/build/.pkg`, so we choose not to create softlink in XREPO
+        if not os.getenv("XMAKE_IN_XREPO") then
+            -- mkdir a softlink to all packages' installdir to avoid using absolute paths with the __FILE__ macro
+            -- @see https://github.com/TOMO-CAT/xmake/issues/62
+            local requires = project.required_packages()
+            if requires then
+                -- 直接依赖的 package
+                local direct_pkgs = {}
 
-                    -- 为所有直接依赖的 package 创建软链
-                    -- 应该合入后面的 pkg_name2pkg_installdir 逻辑, 这里是为了避免出现不兼容问题暂时保留两种逻辑
-                    for requirename, require in pairs(requires) do
-                        local pkg_softlink_installdir = path.join(
-                                                            config.buildir(),
-                                                            ".pkg", requirename)
-                        local pkg_installdir = path.absolute(
-                                                   require:installdir())
-                        -- when we `add_requires("zlib")` in a project, require:installdir() may be nil
-                        -- this may be because this library is a system library
-                        if pkg_installdir then
-                            -- remove previous softlink to force update the symbolic link of package installdir
-                            os.rm(pkg_softlink_installdir)
-                            os.ln(pkg_installdir, pkg_softlink_installdir)
-                            table.insert(direct_pkgs, requirename)
-                        end
+                -- 为所有直接依赖的 package 创建软链
+                -- 应该合入后面的 pkg_name2pkg_installdir 逻辑, 这里是为了避免出现不兼容问题暂时保留两种逻辑
+                for requirename, require in pairs(requires) do
+                    local pkg_softlink_installdir = path.join(
+                                                        config.buildir(),
+                                                        ".pkg", requirename)
+                    local pkg_installdir = path.absolute(
+                                               require:installdir())
+                    -- when we `add_requires("zlib")` in a project, require:installdir() may be nil
+                    -- this may be because this library is a system library
+                    if pkg_installdir then
+                        -- remove previous softlink to force update the symbolic link of package installdir
+                        os.rm(pkg_softlink_installdir)
+                        os.ln(pkg_installdir, pkg_softlink_installdir)
+                        table.insert(direct_pkgs, requirename)
                     end
+                end
 
-                    local pkg_name2pkg_installdir = localcache.cache("references")
-                    pkg_name2pkg_installdir = pkg_name2pkg_installdir and pkg_name2pkg_installdir:data()
-                    pkg_name2pkg_installdir = pkg_name2pkg_installdir and pkg_name2pkg_installdir.packages
+                local pkg_name2pkg_installdir = localcache.cache("references")
+                pkg_name2pkg_installdir = pkg_name2pkg_installdir and pkg_name2pkg_installdir:data()
+                pkg_name2pkg_installdir = pkg_name2pkg_installdir and pkg_name2pkg_installdir.packages
 
-                    -- 遍历所有 packages 创建对应的软链 (主要是给间接依赖的 package 也创建软链)
-                    -- @see https://github.com/TOMO-CAT/xmake/issues/255
-                    for pkg_name, pkg_installdir in pairs(table.wrap(pkg_name2pkg_installdir)) do
-                        -- 如果已经作为直接依赖创建了软链则跳过
-                        if not table.contains(direct_pkgs, pkg_name) then
-                            local pkg_softlink_installdir = path.join(config.buildir(), ".pkg", pkg_name)
-                            os.rm(pkg_softlink_installdir)
-                            os.ln(pkg_installdir, pkg_softlink_installdir)
-                            table.insert(direct_pkgs, pkg_name)
-                        end                        
+                -- 遍历所有 packages 创建对应的软链 (主要是给间接依赖的 package 也创建软链)
+                -- @see https://github.com/TOMO-CAT/xmake/issues/255
+                for pkg_name, pkg_installdir in pairs(table.wrap(pkg_name2pkg_installdir)) do
+                    -- 如果已经作为直接依赖创建了软链则跳过
+                    if not table.contains(direct_pkgs, pkg_name) then
+                        local pkg_softlink_installdir = path.join(config.buildir(), ".pkg", pkg_name)
+                        os.rm(pkg_softlink_installdir)
+                        os.ln(pkg_installdir, pkg_softlink_installdir)
+                        table.insert(direct_pkgs, pkg_name)
                     end
                 end
             end

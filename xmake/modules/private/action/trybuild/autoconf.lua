@@ -152,13 +152,7 @@ end
 
 -- is cross compilation?
 function _is_cross_compilation()
-    if not is_plat(os.subhost()) then
-        return true
-    end
-    if is_plat("macosx") and not is_arch(os.subarch()) then
-        return true
-    end
-    return false
+    return not is_plat(os.subhost())
 end
 
 -- get configs
@@ -178,14 +172,7 @@ function _get_configs(artifacts_dir)
 
     -- add host for cross-complation
     if _is_cross_compilation() then
-        if is_plat("macosx") then
-            local triples =
-            {
-                arm64  = "aarch64-apple-darwin",
-                x86_64 = "x86_64-apple-darwin"
-            }
-            table.insert(configs, "--host=" .. (triples[config.arch()] or triples.arm64))
-        elseif is_plat("android") then
+        if is_plat("android") then
             -- @see https://developer.android.com/ndk/guides/other_build_systems#autoconf
             local triples =
             {

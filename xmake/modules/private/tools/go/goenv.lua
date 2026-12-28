@@ -22,13 +22,9 @@
 import("lib.detect.find_tool")
 
 function GOOS(plat)
-    local goos
     if plat == "linux" then
-        goos = "linux"
-    elseif plat == "macosx" then
-        goos = "darwin"
+        return "linux"
     end
-    return goos
 end
 
 function GOARCH(arch)

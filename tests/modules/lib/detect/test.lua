@@ -1,8 +1,8 @@
 import("lib.detect.find_toolname")
 
 function test_find_toolname(t)
-    t:are_equal(find_toolname("xcrun -sdk macosx clang"), "clang")
-    t:are_equal(find_toolname("xcrun -sdk macosx clang++"), "clangxx")
+    t:are_equal(find_toolname("ccache clang"), "clang")
+    t:are_equal(find_toolname("ccache clang++"), "clangxx")
     t:are_equal(find_toolname("/usr/bin/arm-linux-gcc"), "gcc")
     t:are_equal(find_toolname("/usr/bin/arm-linux-g++"), "gxx")
     t:are_equal(find_toolname("/usr/bin/arm-linux-ar"), "ar")

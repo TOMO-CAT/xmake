@@ -108,19 +108,7 @@ end
 
 -- make the build arguments list
 function buildargv(self, sourcefiles, targetkind, targetfile, flags)
-    -- add rpath for dylib (macho), e.g. -install_name @rpath/file.dylib
-    local flags_extra = {}
-    if targetkind == "shared" and self:is_plat("macosx") then
-        table.insert(flags_extra, "-C")
-        table.insert(flags_extra, "link-arg=-Xlinker")
-        table.insert(flags_extra, "-C")
-        table.insert(flags_extra, "link-arg=-install_name")
-        table.insert(flags_extra, "-C")
-        table.insert(flags_extra, "link-arg=-Xlinker")
-        table.insert(flags_extra, "-C")
-        table.insert(flags_extra, "link-arg=@rpath/" .. path.filename(targetfile))
-    end
-    return self:program(), table.join(flags, flags_extra, "-o", targetfile, sourcefiles)
+    return self:program(), table.join(flags, "-o", targetfile, sourcefiles)
 end
 
 -- build the target file

@@ -20,8 +20,6 @@
 
 -- imports
 import("core.base.option")
-import("core.project.config")
-import("core.project.project")
 import("core.platform.platform")
 
 -- the options
@@ -40,7 +38,6 @@ local options =
 -- xmake m package
 -- xmake m package -f "-m debug"
 -- xmake m package -p linux
--- xmake m package -p macosx -f "-m debug --xxx ..." -o /tmp/xxx
 -- xmake m package -f \"--mode=debug\"
 --
 function main(argv)
@@ -80,45 +77,5 @@ function main(argv)
             table.insert(argv, option.get("target"))
         end
         os.execv(os.programfile(), argv)
-    end
-
-    -- package universal for macosx
-    if plat == "macosx" then
-
-        config.load()
-        os.cd(project.directory())
-
-        local outputdir = args.outputdir or config.get("buildir")
-        local targets = {}
-        if option.get("target") then
-            local target = project.target(option.get("target"))
-            if target then
-                table.insert(targets, target)
-            end
-        else
-            for _, target in pairs(project.targets()) do
-                table.insert(targets, target)
-            end
-        end
-        for _, target in ipairs(targets) do
-            local modes = {}
-            for _, modedir in ipairs(os.dirs(format("%s/%s.pkg/*/*/lib/*", outputdir, target:name()))) do
-                table.insert(modes, path.basename(modedir))
-            end
-            for _, mode in ipairs(table.unique(modes)) do
-                local lipoargs = nil
-                for _, arch in ipairs(archs) do
-                    local archfile = format("%s/%s.pkg/%s/%s/lib/%s/%s", outputdir, target:name(), plat, arch:trim(), mode, path.filename(target:targetfile()))
-                    if os.isfile(archfile) then
-                        lipoargs = format("%s -arch %s %s", lipoargs or "", arch, archfile)
-                    end
-                end
-                if lipoargs then
-                    lipoargs = format("-create %s -output %s/%s.pkg/%s/universal/lib/%s/%s", lipoargs, outputdir, target:name(), plat, mode, path.filename(target:targetfile()))
-                    os.mkdir(format("%s/%s.pkg/%s/universal/lib/%s", outputdir, target:name(), plat, mode))
-                    os.execv(os.programfile(), {"l", "lipo", lipoargs})
-                end
-            end
-        end
     end
 end

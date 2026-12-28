@@ -23,19 +23,9 @@ import("core.base.option")
 import("core.base.global")
 import("core.project.config")
 import("core.cache.detectcache")
-import("lib.detect.find_directory")
 
 -- find hdk directory
 function _find_hdkdir(sdkdir)
-
-    -- get hdk directory
-    if not sdkdir then
-        if not sdkdir then
-            if is_host("macosx") then
-                sdkdir = find_directory("native", "~/Library/Huawei/Sdk/*/*")
-            end
-        end
-    end
 
     -- get hdk directory
     if sdkdir and os.isdir(sdkdir) then

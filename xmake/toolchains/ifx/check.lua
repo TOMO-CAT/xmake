@@ -31,11 +31,9 @@ function _check_intel_on_linux(toolchain)
     end
     ifxenv = find_ifxenv()
     if ifxenv then
-        local ldname = is_host("macosx") and "DYLD_LIBRARY_PATH" or
-                           "LD_LIBRARY_PATH"
         local tool = find_tool("ifx", {
             force = true,
-            envs = {[ldname] = ifxenv.libdir},
+            envs = {LD_LIBRARY_PATH = ifxenv.libdir},
             paths = ifxenv.bindir
         })
         if tool then
