@@ -75,9 +75,22 @@ function save(dependinfo, dependfile)
     io.save(dependfile, dependinfo)
 end
 
+-- A single build may read the same header many times. Do not reuse this
+-- snapshot across builds in the same process.
+function reset()
+    _g.files_mtime = nil
+end
+
+-- A successful write supersedes any cached timestamp. All consumers in
+-- this build must see the change, even on a coarse-grained filesystem.
+function mark_updated(file)
+    _g.files_mtime = _g.files_mtime or {}
+    _g.files_mtime[file] = true
+end
+
 -- Is the dependent info changed?
 --
--- if not depend.is_changed(dependinfo, {filemtime = os.mtime(objectfile), values = {...}}) then
+-- if not depend.is_changed(dependinfo, {mtimefile = dependfile, values = {...}}) then
 --      return
 -- end
 --
@@ -90,20 +103,31 @@ function is_changed(dependinfo, opt)
         return true
     end
 
-    -- check whether the dependent files are changed
-    local lastmtime = opt.lastmtime or 0
+    -- Explicit numeric baselines (including 0) retain second precision.
+    local lastmtime, lastnsec = opt.lastmtime
+    if lastmtime == nil and opt.mtimefile then
+        lastmtime, lastnsec = os.mtime(opt.mtimefile, "ns")
+    end
+    lastmtime = lastmtime or 0
     _g.files_mtime = _g.files_mtime or {}
     local files_mtime = _g.files_mtime
     for _, file in ipairs(files) do
-
-        -- get and cache the file mtime
-        local mtime = files_mtime[file] or os.mtime(file)
-        files_mtime[file] = mtime
-
-        -- source and header files have been changed or not exists?
-        if mtime == 0 or mtime > lastmtime then
+        local stamp = files_mtime[file]
+        if not stamp then
+            stamp = {os.mtime(file, "ns")}
+            files_mtime[file] = stamp
+        end
+        if stamp == true then
             if _is_show_diagnosis_info() then
-                cprint("${color.warning}[check_build_deps]: file %s is changed, mtime: %s, lastmtime: %s", file, mtime, lastmtime)
+                cprint("${color.warning}[check_build_deps]: file %s was updated in this build", file)
+            end
+            return true
+        end
+        local mtime, nsec = stamp[1], stamp[2]
+        if mtime == 0 or mtime > lastmtime or (mtime == lastmtime and lastnsec and nsec > lastnsec) then
+            if _is_show_diagnosis_info() then
+                cprint("${color.warning}[check_build_deps]: file %s is changed, mtime: %s.%09d, lastmtime: %s.%09d",
+                       file, mtime, nsec or 0, lastmtime, lastnsec or 0)
             end
             return true
         end
@@ -195,9 +219,10 @@ function on_changed(callback, opt)
     -- load dependent info
     local dependinfo = opt.changed and {} or (load(dependfile) or {})
 
-    -- @note we use mtime(dependfile) instead of mtime(objectfile) to ensure the object file is is fully compiled.
+    -- By default use the dependency file written after a successful build.
     -- @see https://github.com/xmake-io/xmake/issues/748
-    if not is_changed(dependinfo, {lastmtime = opt.lastmtime or os.mtime(dependfile), values = opt.values, files = opt.files}) then
+    if not is_changed(dependinfo, {mtimefile = opt.mtimefile or dependfile, lastmtime = opt.lastmtime,
+                                   values = opt.values, files = opt.files}) then
         return
     end
 

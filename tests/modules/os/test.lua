@@ -145,3 +145,14 @@ function test_args(t)
     t:are_equal(os.args('-DTEST=hello'), '-DTEST=hello') -- irreversible
     t:are_equal(os.args({'-DTEST="hello world"', '-DTEST2="hello world2"'}), '"-DTEST=\\\"hello world\\\"" "-DTEST2=\\\"hello world2\\\""')
 end
+
+function test_mtime(t)
+    local file = os.tmpfile()
+    io.writefile(file, "test")
+    local sec, nsec = os.mtime(file, "ns")
+    t:are_equal({os.mtime(file)}, {sec})
+    t:require(sec > 0 and nsec >= 0 and nsec < 1000000000)
+    os.rm(file)
+    t:are_equal({os.mtime(file)}, {0})
+    t:are_equal({os.mtime(file, "ns")}, {0, 0})
+end

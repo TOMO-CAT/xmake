@@ -221,6 +221,10 @@ xu_bool_t xu_file_info(xu_char_t const* path, xu_file_info_t* info)
 
             // the last modify time
             info->mtime = (xu_time_t)st.st_mtime;
+#if defined(st_mtime) &&                                                                                               \
+    (defined(XU_CONFIG_OS_LINUX) || defined(XU_CONFIG_OS_HAIKU) || defined(__FreeBSD__) || _POSIX_VERSION >= 200809L)
+            info->mtime_nsec = (xu_uint32_t)st.st_mtim.tv_nsec;
+#endif
             return xu_true;
         }
     }

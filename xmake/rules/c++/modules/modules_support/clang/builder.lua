@@ -93,6 +93,7 @@ function _compile(target, flags, sourcefile, outputfile, opt)
     -- do compile
     if not dryrun then
         assert(compinst:compile(opt.bmifile or sourcefile, outputfile, {target = target, compflags = flags}))
+        depend.mark_updated(outputfile)
     end
 end
 

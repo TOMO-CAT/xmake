@@ -51,10 +51,11 @@ function _do_link_target(target, opt)
 
         if not dryrun then
             assert(linkinst:link(objectfiles, targetfile, {linkflags = linkflags}))
+            depend.mark_updated(targetfile)
         end
 
     end, {dependfile = target:dependfile(),
-          lastmtime = os.mtime(target:targetfile()),
+          mtimefile = target:targetfile(),
           changed = target:is_rebuilt(),
           values = depvalues, files = depfiles, dryrun = dryrun})
 end

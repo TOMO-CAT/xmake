@@ -266,6 +266,23 @@ function put(cachekey, objectfile, extrainfo)
     end
 end
 
+-- Restore both local and distributed cache hits the same way. Keep the
+-- timestamp of the new copy: touching it with os.time() rounds it down.
+function restore(cachekey, cppinfo)
+    local objectfile_cached, objectfile_infofile = get(cachekey)
+    if not objectfile_cached then
+        return false
+    end
+    os.cp(objectfile_cached, cppinfo.objectfile)
+    -- Restore compiler warnings too.
+    if objectfile_infofile and os.isfile(objectfile_infofile) then
+        local extrainfo = io.load(objectfile_infofile)
+        cppinfo.outdata = extrainfo.outdata
+        cppinfo.errdata = extrainfo.errdata
+    end
+    return true
+end
+
 -- build with cache
 function build(program, argv, opt)
 
@@ -277,19 +294,7 @@ function build(program, argv, opt)
     if cppinfo then
         local cachekey = cachekey(program, cppinfo, opt.envs)
         local cache_hit_start_time = os.mclock()
-        local objectfile_cached, objectfile_infofile = get(cachekey)
-        if objectfile_cached then
-            os.cp(objectfile_cached, cppinfo.objectfile)
-            -- we need to update mtime for incremental compilation
-            -- @see https://github.com/xmake-io/xmake/issues/2620
-            os.touch(cppinfo.objectfile, {mtime = os.time()})
-            -- we need to get outdata/errdata to show warnings,
-            -- @see https://github.com/xmake-io/xmake/issues/2452
-            if objectfile_infofile and os.isfile(objectfile_infofile) then
-                local extrainfo = io.load(objectfile_infofile)
-                cppinfo.outdata = extrainfo.outdata
-                cppinfo.errdata = extrainfo.errdata
-            end
+        if restore(cachekey, cppinfo) then
             _g.cache_hit_total_time = (_g.cache_hit_total_time or 0) + (os.mclock() - cache_hit_start_time)
         else
             -- do compile

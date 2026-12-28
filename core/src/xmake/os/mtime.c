@@ -42,11 +42,15 @@ xu_int_t xm_os_mtime(lua_State* lua)
     xu_char_t const* path = luaL_checkstring(lua, 1);
     xu_check_return_val(path, 0);
 
-    // os.mtime(path)
-    xu_file_info_t info = {0};
-    if (xu_file_info(path, &info))
-        lua_pushinteger(lua, (lua_Integer)info.mtime);
-    else
-        lua_pushinteger(lua, 0);
+    // Return seconds and nanoseconds separately to avoid losing precision on LuaJIT.
+    xu_bool_t      with_nsec = lua_type(lua, 2) == LUA_TSTRING && !xu_strcmp(lua_tostring(lua, 2), "ns");
+    xu_file_info_t info      = {0};
+    xu_bool_t      ok        = xu_file_info(path, &info);
+    lua_pushinteger(lua, ok ? (lua_Integer)info.mtime : 0);
+    if (with_nsec)
+    {
+        lua_pushinteger(lua, ok ? (lua_Integer)info.mtime_nsec : 0);
+        return 2;
+    }
     return 1;
 }
