@@ -151,6 +151,12 @@ function is_changed(dependinfo, opt)
             end
             return true
         elseif deptype == "table" then
+            if #depvalue ~= #optvalue then
+                if _is_show_diagnosis_info() then
+                    cprint("${color.warning}[check_build_deps]: value count at index %d changed from %d to %d", idx, #depvalue, #optvalue)
+                end
+                return true
+            end
             for subidx, subvalue in ipairs(depvalue) do
                 if subvalue ~= optvalue[subidx] then
                     if _is_show_diagnosis_info() then
