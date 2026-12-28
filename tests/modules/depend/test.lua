@@ -21,3 +21,14 @@ function test_build_updates(t)
     t:require(depend.is_changed(info, {lastmtime = sec}))
     depend.reset()
 end
+
+function test_flag_lists(t)
+    local compile = {values = {"cc", {"-O2"}}}
+    t:require_not(depend.is_changed(compile, {values = {"cc", {"-O2"}}}))
+    t:require(depend.is_changed(compile, {values = {"cc", {"-O2", "-g"}}}))
+    t:require(depend.is_changed(compile, {values = {"cc", {}}}))
+    t:require(depend.is_changed(compile, {values = {"cc", {"-O3"}}}))
+
+    local link = {values = {"ld", {}}}
+    t:require(depend.is_changed(link, {values = {"ld", {"-s"}}}))
+end
