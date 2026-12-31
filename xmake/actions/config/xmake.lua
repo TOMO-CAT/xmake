@@ -177,7 +177,6 @@ task("config")
                     {nil, "import",     "kv", nil       ,   "Import configs from the given file."
                                                         ,   "    e.g."
                                                         ,   "    - xmake f -import=build/config.txt"},
-                    {nil, "menu",       "k",  nil       ,   "Configure project with a menu-driven user interface."},
                     {category = "."},
                     {'p', "plat",       "kv", "auto"    ,   "Compile for the given platform.", values = _plat_values},
                     {'a', "arch",       "kv", "auto"    ,   "Compile for the given architecture.", _arch_description, values = _arch_values},

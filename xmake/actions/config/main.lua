@@ -27,7 +27,6 @@ import("core.platform.platform")
 import("private.detect.find_platform")
 import("core.cache.localcache")
 import("scangen")
-import("menuconf", {alias = "menuconf_show"})
 import("configfiles", {alias = "generate_configfiles"})
 import("private.action.require.register", {alias = "register_packages"})
 import("private.action.require.install", {alias = "install_packages"})
@@ -50,8 +49,7 @@ function _option_filter(name)
         require = true,
         export = true,
         import = true,
-        check = true,
-        menu = true
+        check = true
     }
     return not options[name]
 end
@@ -357,11 +355,7 @@ force to build in current directory via run `xmake -P .`]], os.projectdir())
     -- lock the whole project
     project.lock()
 
-    -- enter menu config
     local options_changed = false
-    if option.get("menu") then
-        options_changed = menuconf_show()
-    end
 
     -- load the project configuration
     --

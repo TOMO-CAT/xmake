@@ -77,24 +77,6 @@ option("lua_cjson", function()
     set_description("Use lua-cjson as json parser")
 end)
 
--- the readline option
-option("readline", function()
-    set_description("Enable or disable readline library")
-    add_links("readline")
-    add_cincludes("stdio.h", "readline/readline.h")
-    add_cfuncs("readline")
-    add_defines("XM_CONFIG_API_HAVE_READLINE")
-end)
--- the curses option
-option("curses", function()
-    set_description("Enable or disable curses library")
-    before_check(function(option)
-        option:add("cincludes", "curses.h")
-        option:add("links", "curses")
-    end)
-    add_defines("XM_CONFIG_API_HAVE_CURSES")
-end)
-
 -- only build xmake libraries for development?
 option("onlylib", function()
     set_default(false)
