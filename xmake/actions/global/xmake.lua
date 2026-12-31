@@ -28,7 +28,6 @@ task("global")
                 options = {
                     {'c', "clean",          "k",  nil       , "Clean the cached user configs and detection cache."},
                     {nil, "check",          "k",  nil       , "Just ignore detection cache and force to check all, it will reserve the cached user configs."},
-                    {nil, "menu",           "k" , nil       , "Configure with a menu-driven user interface."              },
                     {category = "."},
                     {nil, "theme",          "kv", "default" , "The theme name."
                                                           , values = function ()

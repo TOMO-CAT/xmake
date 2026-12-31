@@ -18,7 +18,6 @@ Source0:    https://github.com/xmake-io/xmake/releases/download/v%{version}/%{na
 Patch0:     0001-use-static-libsv-and-tbox.patch
 Patch1:     0002-pkgconfig-unversioned-lua.patch
 
-BuildRequires:  pkgconfig(ncurses)
 BuildRequires:  pkgconfig(liblz4)
 %if %{use_luajit}
 BuildRequires:  pkgconfig(luajit)

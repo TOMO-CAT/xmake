@@ -33,9 +33,6 @@ target "xmake"
         fi
     fi
 
-    # add options
-    add_options "readline" "curses" "{public}"
-
     # add definitions
     add_defines "__xu_prefix__=\"xmake\""
     if is_mode "debug"; then
@@ -56,7 +53,6 @@ target "xmake"
     add_files "*.c"
     add_files "base64/*.c"
     add_files "bloom_filter/*.c"
-    add_files "curses/*.c"
     add_files "fwatcher/*.c"
     add_files "hash/*.c"
     add_files "io/*.c"
@@ -66,7 +62,6 @@ target "xmake"
     add_files "path/*.c"
     add_files "package/*.c"
     add_files "process/*.c"
-    add_files "readline/*.c"
     add_files "sandbox/*.c"
     add_files "semver/*.c"
     add_files "string/*.c"

@@ -23,15 +23,9 @@ import("core.base.option")
 import("core.base.global")
 import("core.theme.theme")
 import("core.cache.global_detectcache")
-import("menuconf", {alias = "menuconf_show"})
 
 -- main
 function main()
-
-    -- enter menu config
-    if option.get("menu") then
-        menuconf_show()
-    end
 
     -- load the global configure
     --

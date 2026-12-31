@@ -46,6 +46,7 @@ jobs:
           XMAKE_MAIN_REPO: https://github.com/zxmake/zxmake-repo.git
           XMAKE_BINARY_REPO: https://github.com/zxmake/zxmake-build-artifacts.git
         run: |
+          bash tests/cli-deps.sh
           xmake lua -v -D tests/run.lua
           xrepo --version
 
