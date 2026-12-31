@@ -111,19 +111,10 @@ function _arch_description()
     return description
 end
 
-function _mode_values(complete, opt)
+function _mode_values()
     import("core.project.project")
-    opt = opt or {}
     local modes = try {function()
-        if opt.menuconf then
-            -- we cannot load target.mode in menuconf
-            local allowed_modes = project.allowed_modes()
-            if allowed_modes then
-                return allowed_modes:to_array()
-            end
-        else
-            return project.modes()
-        end
+        return project.modes()
     end}
     if not modes then
         modes = {"debug", "release"}
@@ -135,12 +126,11 @@ function _target_values(complete, opt)
     return import("private.utils.complete_helper.targets")(complete, opt)
 end
 
--- the toolchains is too much, so we just show all for menuconf and auto-complete mode.
+-- Only list all toolchains for auto-completion, not in the help text.
 -- @see https://github.com/xmake-io/xmake/issues/3436
 --
-function _toolchain_values(complete, opt)
-    opt = opt or {}
-    if complete or opt.menuconf then
+function _toolchain_values(complete)
+    if complete then
         import("core.tool.toolchain")
         return toolchain.list()
     end

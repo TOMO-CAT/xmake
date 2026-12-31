@@ -64,14 +64,6 @@ xmake f -p [linux|android ..] -a [x86_64|arm64 ..] -m [debug|release]
 xmake
 ```
 
-### 7. 图形化菜单配置
-
-```bash
-xmake f --menu
-```
-
-<img src="https://xmake.io/assets/img/index/menuconf.png" width="650px" />
-
 ## 更多例子
 
 ### 1. Debug 和 Release 模式

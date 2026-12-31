@@ -298,11 +298,6 @@ xu_int_t xm_package_loadxmi(lua_State* lua);
 // the utils functions
 xu_int_t xm_utils_bin2c(lua_State* lua);
 
-#ifdef XM_CONFIG_API_HAVE_CURSES
-// register curses functions
-xu_int_t xm_lua_curses_register(lua_State* lua, xu_char_t const* module);
-#endif
-
 // open cjson
 xu_int_t luaopen_cjson(lua_State* l);
 
@@ -1089,11 +1084,6 @@ xm_engine_ref_t xm_engine_init(xu_char_t const* name, xm_engine_lni_initializer_
 
         // bind utils functions
         xm_lua_register(engine->lua, "utils", g_utils_functions);
-
-#ifdef XM_CONFIG_API_HAVE_CURSES
-        // bind curses
-        xm_lua_curses_register(engine->lua, "curses");
-#endif
 
 #ifdef XM_CONFIG_API_HAVE_LUA_CJSON
         // bind cjson
