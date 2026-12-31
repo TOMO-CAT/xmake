@@ -36,7 +36,7 @@ target("xmake", function()
                     {prefixdir = "xmake"})
 
     -- add the common source files
-    add_files("**.c|readline/*.c|curses/*.c")
+    add_files("**.c|readline/*.c")
 
     -- embed all script files
     add_rules("utils.bin2c", {linewidth = 16, extensions = ".xmz"})

@@ -11,7 +11,7 @@
 
 ### Bugs 修复
 
-* [#339](https://github.com/TOMO-CAT/xmake/issues/339): 移除命令行构建对 readline、ncurses 和 tinfo 的依赖，取消配置菜单 `--menu`
+* [#339](https://github.com/TOMO-CAT/xmake/issues/339): 移除命令行构建对 readline、ncurses 和 tinfo 的依赖，移除 `--menu` 配置菜单和 `core.ui` 终端界面模块
 * [#291](https://github.com/TOMO-CAT/xmake/issues/291): 修复 io.readfile 读 >128KB 文件异常问题
 * [#299](https://github.com/TOMO-CAT/xmake/issues/299): 修复截断 package 的 commit version 导致无法拉取代码库的问题
 * [#301](https://github.com/TOMO-CAT/xmake/issues/301): 修复 force reinstall package 时安装失败的问题

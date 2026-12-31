@@ -92,19 +92,10 @@ function _arch_description()
     return description
 end
 
-function _mode_values(complete, opt)
+function _mode_values()
     import("core.project.project")
-    opt = opt or {}
     local modes = try { function()
-        if opt.menuconf then
-            -- we cannot load target.mode in menuconf
-            local allowed_modes = project.allowed_modes()
-            if allowed_modes then
-                return allowed_modes:to_array()
-            end
-        else
-            return project.modes()
-        end
+        return project.modes()
     end }
     if not modes then
         modes = { "debug", "release" }
